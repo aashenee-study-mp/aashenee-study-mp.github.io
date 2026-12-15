@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<!--
+================================================================================
+AASHENEE — PROJECT 1 (MODULAR OFFLINE-FIRST PWA)
+Features:
+ - Separate folders: css/, data/, features/, manifest.json, sw.js
+ - 100% Bidirectional Bilingual Engine (Hindi <-> English across entire app)
+ - Sequential Dual-Language Voice Engine (Speaks BOTH Hindi & English in order!)
+ - Auto DPI & Orientation Layout (Vertical = Mobile, Landscape = Full PC Desktop)
+ - 1-Time Home Screen PWA Install + Automatic Cloud Updates via Service Worker
+================================================================================
+-->
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="theme-color" content="#050811">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta name="application-name" content="AASHENEE">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+<link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
+<title>AASHENEE — MP Board 12th Arts</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./responsive.css">
+</head>
+<body>
+<!-- AUTO-OTP NOTIFICATION BANNER (Offline / Local Fallback Mode) -->
+<div class="otp-sms-banner" id="otpSmsBanner">
+  <div class="flex-between">
+    <strong style="color:#6ee7b7;font-size:13.5px;">📩 AASHENEE लोकल OTP अलर्ट</strong>
+    <button class="btn" style="padding:2px 8px;font-size:11px;" onclick="closeOtpBanner()">✕</button>
+  </div>
+  <div id="otpSmsText" style="font-size:13.5px;color:#f8fafc;margin-top:4px;"></div>
+</div>
+
+
+<!-- AUTO STUDY REMINDER NOTIFICATION BANNER -->
+<div class="reminder-toast" id="studyReminderToast">
+  <div class="flex-between">
+    <strong style="color:#fcd34d;font-size:14px;">🔔 AASHENEE पढ़ाई रिमाइंडर</strong>
+    <button type="button" class="btn" style="padding:2px 8px;font-size:11px;" onclick="closeStudyReminderToast()">✕</button>
+  </div>
+  <div id="studyReminderTitle" style="font-weight:800;color:#fff;font-size:14.5px;margin-top:6px;"></div>
+  <div id="studyReminderDesc" style="font-size:12.8px;color:#cbd5e1;margin-top:3px;"></div>
+  <div class="flex-row mt-12">
+    <button type="button" class="btn btn-amber" style="padding:5px 10px;font-size:12px;" onclick="closeStudyReminderToast();goRoot('mission95');">🚀 अभी टेस्ट शुरू करें</button>
+    <button type="button" class="btn" style="padding:5px 10px;font-size:12px;" onclick="closeStudyReminderToast();">ठीक है</button>
+  </div>
+</div>
+
+
+<!-- FOCUS DISTRACTION WARNING & SAFE EMERGENCY UNLOCK MODAL -->
+<div class="focus-shield-modal" id="focusShieldModal">
+  <div class="focus-shield-box" id="focusShieldBox"></div>
+</div>
+
+
+
+<!-- SPECIAL BIRTHDAY WELCOME CARD -->
+<div class="bday-overlay" id="bdayModal" onclick="if(event.target===this) closeBirthdayModal()">
+  <div class="bday-card">
+    <div style="font-size:44px;">🎂✨🎉</div>
+    <span class="badge badge-amber" style="margin-top:6px;">🌟 जन्मदिन विशेष स्वागत कार्ड</span>
+    <h2 id="bdayGreetingTitle" style="color:#fde047;font-size:21px;font-weight:900;margin-top:8px;">शुभ जन्मदिन, विद्यार्थी!</h2>
+    <p style="font-size:13.5px;color:#e2e8f0;margin-top:4px;">नया साल आपके जीवन में उत्तम स्वास्थ्य, गहरी समझ, आत्मविश्वास और बोर्ड परीक्षा में शानदार सफलता लेकर आए।</p>
+
+    <div class="bday-quote-box">
+      <div style="font-size:12.5px;font-weight:800;color:#7dd3fc;margin-bottom:6px;">🎯 जन्मदिन पर 3 खास बातें:</div>
+      <div style="font-size:13px;color:#cbd5e1;line-height:1.65;">
+        1. <strong>बिना तनाव समझकर पढ़ें:</strong> रट्टा नहीं, अपनी समझ और आत्मविश्वास से आगे बढ़ें।<br>
+        2. <strong>एक छोटा लक्ष्य चुनें:</strong> आज 1 अध्याय या 1 रिवीजन टेस्ट शांत मन से पूरा करें।<br>
+        3. <strong>खुद पर भरोसा रखें:</strong> हर दिन की शांत मेहनत बड़े सपनों की नींव बनाती है।
+      </div>
+    </div>
+
+    <div class="flex-row" style="justify-content:center;gap:10px;">
+      <button type="button" class="btn btn-green" onclick="speakBirthdayWish()">🔊 जन्मदिन की शुभकामना सुनें</button>
+      <button type="button" class="btn btn-amber" onclick="closeBirthdayModal();goRoot('mission95');">🎯 आज का 1 लक्ष्य शुरू करें</button>
+    </div>
+    <div style="margin-top:12px;">
+      <button type="button" class="link-btn" style="font-size:12.5px;color:#94a3b8;" onclick="closeBirthdayModal()">बाद में देखें</button>
+    </div>
+  </div>
+</div>
+
+<!-- OPTIONAL 4-DIGIT STUDENT PIN APP LOCK -->
+<div class="pin-lock-overlay" id="pinLockOverlay">
+  <div class="pin-box">
+    <div style="font-size:40px;">🔐</div>
+    <h2 style="color:#fff;font-size:19px;margin-top:6px;">AASHENEE ऐप लॉक</h2>
+    <p id="pinLockSub" style="font-size:13px;color:#94a3b8;margin-top:4px;">अपना 4 अंकों का गुप्त PIN डालकर ऐप खोलें</p>
+    <input type="password" inputmode="numeric" maxlength="4" id="pinUnlockInput" class="input-field mt-12" style="text-align:center;font-size:24px;letter-spacing:10px;font-weight:900;" placeholder="••••" onkeydown="if(event.key==='Enter') verifyStudentPin();">
+    <div id="pinUnlockErr" style="font-size:12.5px;color:#fca5a5;margin-top:8px;min-height:18px;"></div>
+    <button type="button" class="btn btn-green mt-12" style="width:100%;justify-content:center;padding:11px;font-size:15px;" onclick="verifyStudentPin()">🔓 अनलॉक करें</button>
+    <div style="margin-top:14px;">
+      <button type="button" class="link-btn" style="font-size:12.5px;color:#94a3b8;" onclick="resetForgottenPin()">PIN भूल गए? (लॉक हटाएँ)</button>
+    </div>
+  </div>
+</div>
+
+<!-- TERMS & CONDITIONS MODAL -->
+<div class="modal-backdrop" id="termsModal" onclick="if(event.target===this) closeTermsModal()">
+  <div class="modal-box">
+    <div class="flex-between mb-12" style="border-bottom:1px solid var(--border);padding-bottom:10px;">
+      <div style="font-size:17px;font-weight:800;color:#7dd3fc;">📜 नियम, शर्तें एवं 100% कॉपीराइट-मुक्त नीति</div>
+      <button class="btn" onclick="closeTermsModal()">✕ बंद करें</button>
+    </div>
+    <div id="termsModalBody"></div>
+    <div class="mt-12" style="text-align:right;">
+      <button class="btn btn-green" onclick="acceptTermsFromModal()">✅ मैंने पढ़ लिया और सहमत हूँ</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- GOOGLE ACCOUNT CHOOSER MODAL -->
+<div class="modal-backdrop" id="googleChooserModal" onclick="if(event.target===this) closeGoogleChooser()">
+  <div class="g-modal-box" id="googleChooserBox"></div>
+</div>
+
+
+<!-- FULLSCREEN FIGURE / MAP ZOOM MODAL -->
+<div class="modal-backdrop" id="figureZoomModal" onclick="if(event.target===this) closeFigureZoom()">
+  <div class="modal-box" style="max-width:920px;" id="figureZoomBox"></div>
+</div>
+
+<!-- FULL LOGIN & STUDENT ONBOARDING PORTAL -->
+<div class="auth-overlay" id="authScreen" style="display:none;"></div>
+
+<!-- MAIN APP SHELL (Hidden until logged in) -->
+<div id="appContainer" style="display:none;">
+  <div class="sidebar-backdrop" id="backdrop" onclick="toggleSidebar(false)"></div>
+
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="side-profile" onclick="goRoot('profile')">
+        <div class="avatar-circle" id="sideAvatar"></div>
+        <div style="min-width:0;">
+          <div id="sideName" style="font-weight:800;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">विद्यार्थी (Student)</div>
+          <div id="sideSchool" style="font-size:11.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">कक्षा 12वीं (Arts — MP Board)</div>
+          <span class="badge badge-amber" style="margin-top:4px;">MP Board 12th Arts</span>
+        </div>
+      </div>
+      <div class="side-quick-tools">
+        <button class="btn" id="voiceTopBtn" onclick="toggleVoiceMotivation()" title="लाइव मोटिवेशन आवाज़">🔊 मोटिवेशन</button>
+        <button class="btn btn-green" onclick="toggleSidebar(false);goRoot('focus_lock')" title="बिना भटकाव पढ़ाई लॉक">🔒 फोकस</button>
+        <button class="btn btn-amber" onclick="toggleSidebar(false);goRoot('reminders')" title="ऑटो पढ़ाई रिमाइंडर">🔔 अलार्म</button>
+        <button class="btn" id="layoutBtn" onclick="toggleLayout()">💻 PC मोड</button>
+      </div>
+      <nav class="side-nav" id="sideNav"></nav>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <div class="main-area">
+      <div class="focus-lock-bar" id="focusLockBar">
+        <div class="flex-row">
+          <span class="badge badge-amber">🔒 फोकस लॉक सक्रिय</span>
+          <strong id="focusBarTitle" style="font-size:13.5px;color:#fff;">पढ़ाई सत्र</strong>
+          <span id="focusBarBreaks" style="font-size:12px;color:#fca5a5;font-weight:700;"></span>
+        </div>
+        <div class="flex-row">
+          <span class="focus-timer-big" id="focusBarTimer">00:00</span>
+          <button type="button" class="btn btn-primary" style="padding:5px 10px;font-size:12px;" onclick="enterFocusFullscreen()">⛶ फुलस्क्रीन</button>
+          <button type="button" class="btn btn-danger" style="padding:5px 10px;font-size:12px;" onclick="openSafeUnlockModal()">🔓 अनलॉक</button>
+        </div>
+      </div>
+      <header class="topbar">
+        <button class="btn menu-btn" onclick="toggleSidebar(true)" title="मेन्यू खोलें">☰</button>
+        <div class="brand-box" onclick="goRoot('home')">
+          <div class="brand-logo" id="topBrandLogo"></div>
+          <div style="min-width:0;">
+            <div class="brand-title">AASHENEE</div>
+            <div class="brand-sub">MP Board 12th Arts</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="btn btn-danger top-icon-btn" style="border-color:#ef4444;background:rgba(239,68,68,0.25);" onclick="goRoot('safety')" title="आपातकालीन कॉल नंबर (SOS)">🚨</button>
+          <button class="btn btn-green" id="pwaInstallBtn" style="display:none;padding:5px 9px;font-size:11.5px;" onclick="triggerPwaInstall()" title="होम स्क्रीन पर ऐप इंस्टॉल करें">📲 इंस्टॉल</button>
+          <button class="btn btn-amber top-icon-btn" onclick="goRoot('atlas')" title="पुस्तक मानचित्र एटलस (Maps)">🗺️</button>
+          <button class="btn btn-primary top-icon-btn" onclick="goRoot('search')" title="खोजें">🔍</button>
+          <button class="top-avatar-btn" id="topProfileAvatar" onclick="toggleSidebar(true)" title="मेन्यू और प्रोफाइल"></button>
+        </div>
+      </header>
+
+      <!-- BACK + HOME + BREADCRUMB BAR -->
+      <div class="nav-strip" id="navStrip" style="display:none;">
+        <button class="btn" onclick="goBack()">⬅️ पीछे</button>
+        <button class="btn" onclick="goRoot('home')">🏠 होम</button>
+        <div class="breadcrumb" id="breadcrumb"></div>
+      </div>
+
+      <!-- MAIN CONTENT -->
+            <!-- UNIVERSAL SLIM 1-LINE SPEAKER BAR -->
+      <div class="speaker-strip" id="universalSpeakerBar">
+        <div class="flex-row" style="width:100%;justify-content:space-between;">
+          <div class="flex-row">
+            <button type="button" class="btn btn-green" id="speakPageBtn" style="padding:4px 9px;font-size:11.5px;" onclick="speakCurrentSection()">🔊 सुनें</button>
+            <button type="button" class="btn btn-danger" id="stopSpeakBtn" style="padding:4px 8px;font-size:11.5px;display:none;" onclick="stopUniversalSpeech()">⏹️ रोकें</button>
+            <button type="button" class="btn btn-amber" id="bilingualToggleBtn" style="padding:4px 8px;font-size:11.5px;" onclick="toggleBilingualMode()">🌐 हिं+Eng: ON</button>
+            <span id="speakStatusTxt" style="font-size:11.5px;color:#7dd3fc;font-weight:700;">💡 किसी भी पाठ/प्रश्न पर 🔊 दबाकर सुनें</span>
+          </div>
+          <button type="button" class="btn" style="padding:4px 8px;font-size:11.5px;" onclick="toggleVoiceAdvancedRow()" title="आवाज़ की भाषा व गति सेटिंग">⚙️ आवाज़</button>
+        </div>
+        <div class="voice-adv-row" id="voiceAdvRow">
+          <button type="button" class="btn btn-primary" id="testVoiceBtn" style="padding:4px 8px;font-size:11.5px;" onclick="testUniversalVoiceEngine()">🎙️ जाँचें</button>
+          <select id="speakGenderSel" class="input-field" style="width:auto;padding:3px 7px;font-size:11.5px;border-color:rgba(251,191,36,0.65);color:#fde047;font-weight:700;" onchange="setSpeakVoiceGender(this.value)" title="पुरुष या महिला आवाज़ चुनें">
+            <option value="male" selected>👨 पुरुष आवाज़ (Male)</option>
+            <option value="female">👩 महिला आवाज़ (Female)</option>
+          </select>
+          <select id="speakLangModeSel" class="input-field" style="width:auto;padding:3px 7px;font-size:11.5px;border-color:rgba(56,189,248,0.6);color:#7dd3fc;font-weight:700;" onchange="setSpeakLangMode(this.value)">
+            <option value="both" selected>🔊 दोनों (हिं + Eng)</option>
+            <option value="hi">🔊 केवल हिंदी</option>
+            <option value="en">🔊 केवल English</option>
+          </select>
+          <select id="speakToneSel" class="input-field" style="width:auto;padding:3px 7px;font-size:11.5px;border-color:rgba(16,185,129,0.55);color:#6ee7b7;" onchange="setSpeakTone(this.value)">
+            <option value="natural" selected>🔊 प्राकृतिक (Natural)</option>
+            <option value="soft">🎙️ सौम्य (Soft)</option>
+            <option value="clear">✨ स्पष्ट (Clear)</option>
+          </select>
+          <select id="speakSpeedSel" class="input-field" style="width:auto;padding:3px 7px;font-size:11.5px;" onchange="setSpeakSpeed(this.value)">
+            <option value="0.82">🐢 0.82x</option>
+            <option value="0.92" selected>🔊 0.92x</option>
+            <option value="1.10">⚡ 1.10x</option>
+          </select>
+        </div>
+      </div>
+
+      <main class="content-wrap" id="appView"></main>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <div class="bottom-bar" id="bottomBar">
+    <button class="b-btn" data-nav="home" onclick="goRoot('home')"><span class="ico">🏠</span>होम</button>
+    <button class="b-btn" data-nav="geo" onclick="goRoot('geo')"><span class="ico">🌍</span>भूगोल बुक</button>
+    <button class="b-btn" data-nav="autovoice_hub" onclick="goRoot('autovoice_hub')"><span class="ico">🎙️</span>वॉइस टेस्ट</button>
+    <button class="b-btn" data-nav="varshik_hub" onclick="goRoot('varshik_hub')"><span class="ico">🏆</span>वार्षिक</button>
+    <button class="b-btn" data-nav="profile" onclick="goRoot('profile')"><span class="ico">👤</span>प्रोफाइल</button>
+  </div>
+</div>
+
+<!-- PWA AUTOMATIC UPDATE BANNER -->
+<div class="pwa-update-banner" id="pwaUpdateBanner">
+  <div>
+    <div style="font-weight:800;font-size:14px;color:#6ee7b7;">🚀 नया अपडेट तैयार है (v4.0)</div>
+    <div style="font-size:12px;color:#e2e8f0;">नए फ़ीचर और प्रश्न अपने-आप डाउनलोड हो गए हैं।</div>
+  </div>
+  <button type="button" class="btn btn-amber" style="padding:7px 12px;font-size:12.5px;" onclick="applyPendingPwaUpdate()">✨ अभी लागू करें</button>
+</div>
+
+
+<!-- MODULAR DATA FILES -->
+<script src="./geo_data.js"></script>
+<script src="./other_subjects_data.js"></script>
+<script src="./exams_data.js"></script>
+<script src="./bilingual_dict.js"></script>
+
+<!-- MODULAR FEATURE FILES -->
+<script src="./core_app.js"></script>
+<script src="./textbook_maps.js"></script>
+<script src="./cards_and_birthday.js"></script>
+<script src="./bilingual_engine.js"></script>
+<script src="./dual_voice.js"></script>
+<script src="./layout_dpi.js"></script>
+<script src="./pwa_updater.js"></script>
+</body>
+</html>

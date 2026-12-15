@@ -1,0 +1,37 @@
+{
+  "id": "./",
+  "name": "AASHENEE",
+  "short_name": "AASHENEE",
+  "description": "MP Board Class 12 Arts — Bilingual & Dual-Voice Offline Study App by DHARMENDRA SINGH MARKO",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "any",
+  "background_color": "#050811",
+  "theme_color": "#050811",
+  "lang": "hi-IN",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

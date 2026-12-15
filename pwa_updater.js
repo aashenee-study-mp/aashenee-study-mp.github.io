@@ -1,102 +1,43 @@
-/* ================= AASHENEE PROJECT 1: PWA AUTO-UPDATER, INSTALLER & BOOTSTRAP ================= */
-let _deferredInstallPrompt = null;
-let _waitingServiceWorker = null;
+(function () {
+  // 1. Silent Auto-Update (No green banner)
+  if ('serviceWorker' in navigator) {
+    let refreshing = false;
 
-function showPwaUpdateBanner() {
-  const b = document.getElementById("pwaUpdateBanner");
-  if (b) b.classList.add("show");
-}
-
-function applyPendingPwaUpdate() {
-  if (_waitingServiceWorker) {
-    _waitingServiceWorker.postMessage({ type: "SKIP_WAITING" });
-  } else {
-    window.location.reload();
-  }
-}
-
-function triggerPwaInstall() {
-  if (_deferredInstallPrompt) {
-    _deferredInstallPrompt.prompt();
-    _deferredInstallPrompt.userChoice.finally(() => {
-      _deferredInstallPrompt = null;
-      const btn = document.getElementById("pwaInstallBtn");
-      if (btn) btn.style.display = "none";
-    });
-  } else {
-    alert("Chrome के ऊपर दाएँ 3 बिंदु (⋮) दबाएँ और 'Install app' या 'Add to Home screen' चुनें। एक बार जुड़ने के बाद सारे अपडेट अपने-आप आएँगे!");
-  }
-}
-
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  _deferredInstallPrompt = e;
-  const btn = document.getElementById("pwaInstallBtn");
-  if (btn) btn.style.display = "inline-flex";
-});
-
-function initProject1ServiceWorker() {
-  if (!("serviceWorker" in navigator)) return;
-  if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") return;
-
-  navigator.serviceWorker.register("./sw.js").then((reg) => {
-    if (reg.waiting) {
-      _waitingServiceWorker = reg.waiting;
-      showPwaUpdateBanner();
-    }
-    reg.addEventListener("updatefound", () => {
-      const nw = reg.installing;
-      if (!nw) return;
-      nw.addEventListener("statechange", () => {
-        if (nw.state === "installed" && navigator.serviceWorker.controller) {
-          _waitingServiceWorker = nw;
-          showPwaUpdateBanner();
-        }
-      });
-    });
-    // Check for updates automatically whenever user returns to app online
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && navigator.onLine) {
-        reg.update().catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (refreshing) return;
+      refreshing = true;
+      if (!sessionStorage.getItem('aashenee_reloaded_v42')) {
+        sessionStorage.setItem('aashenee_reloaded_v42', '1');
+        window.location.reload();
       }
     });
-  }).catch(() => {});
 
-  let refreshing = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (refreshing) return;
-    refreshing = true;
-    window.location.reload();
-  });
-}
-
-/* ================= PROJECT 1 BOOTSTRAP ================= */
-(function bootProject1() {
-  applyLayout();
-  const langSel = document.getElementById("speakLangModeSel");
-  if (langSel) langSel.value = getSpeakLangMode();
-  const genSel = document.getElementById("speakGenderSel");
-  if (genSel && typeof getSpeakVoiceGender === "function") genSel.value = getSpeakVoiceGender();
-
-  if (state.auth && state.auth.loggedIn) {
-    enterMainApp();
-  } else {
-    showAuthGate();
+    window.addEventListener('load', function () {
+      navigator.serviceWorker
+        .register('./sw.js')
+        .then(function (reg) {
+          reg.update();
+          window.addEventListener('online', function () {
+            reg.update();
+          });
+        })
+        .catch(function () {});
+    });
   }
-  startReminderWatcher();
-  syncBilingualUI();
-  startExamCountdownTicker();
-  initProject1ServiceWorker();
 
-  window.addEventListener("resize", () => {
-    if (typeof scheduleLayoutRefresh === "function") scheduleLayoutRefresh();
-    else applyLayout();
-  });
-  window.addEventListener("orientationchange", () => {
-    if (state && state.layoutMode !== "auto") {
-      state.layoutMode = "auto";
-      saveState();
-    }
-    setTimeout(() => applyLayout(), 120);
-  });
+  // 2. Auto-load Digital Document Vault without editing index.html
+  function loadDocVault() {
+    if (document.getElementById('aashenee-doc-vault-script')) return;
+    var s = document.createElement('script');
+    s.id = 'aashenee-doc-vault-script';
+    s.src = './doc_vault.js?v=4.2';
+    s.defer = true;
+    document.body.appendChild(s);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', loadDocVault);
+  } else {
+    loadDocVault();
+  }
 })();

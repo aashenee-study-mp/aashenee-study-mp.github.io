@@ -1,5 +1,5 @@
-/* AASHENEE — Flat-Root Service Worker (Zero Folders • Instant Offline & Auto-Update) */
-const APP_VERSION = "aashenee-flat-v4.1";
+/* AASHENEE — Flat-Root Service Worker (Zero Folders • Instant Offline & Silent Auto-Update v4.3) */
+const APP_VERSION = "aashenee-flat-v4.3";
 const CACHE_NAME = "aashenee-cache-" + APP_VERSION;
 
 const CORE_ASSETS = [
@@ -27,7 +27,9 @@ const CORE_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) => Promise.all(CORE_ASSETS.map((u) => cache.add(u).catch(() => null))))
+      .then(() => self.skipWaiting())
   );
 });
 

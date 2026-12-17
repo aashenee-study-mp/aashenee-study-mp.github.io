@@ -1,4 +1,4 @@
-/* ================= AASHENEE v4.7: FULL-SCREEN AUTO-VOICE STUDY REELS + CINEMATIC MUSIC + STREAK + 60s RAPID FIRE ================= */
+/* ================= AASHENEE v4.8: PRO GLASS FULL-SCREEN REELS + STUDENT CREATOR BADGE + MULTI-TRACK MUSIC MIXER ================= */
 (function () {
   // 1. Register Sidebar Menu Item cleanly (right after Home)
   if (typeof MENU_ITEMS !== "undefined" && Array.isArray(MENU_ITEMS)) {
@@ -14,7 +14,7 @@
     }
   }
 
-  // 2. Inject Scoped Professional Full-Screen Reels & Spark CSS
+  // 2. Inject Scoped Professional Glass-Morphism Reels & Music Mixer CSS
   const oldStyle = document.getElementById("studySparkStyles");
   if (oldStyle) oldStyle.remove();
   const st = document.createElement("style");
@@ -23,25 +23,19 @@
     .sp-home-box {
       background: linear-gradient(135deg, #1b1033 0%, #0d1d3d 55%, #1c1406 100%);
       border: 2px solid rgba(251, 191, 36, 0.72);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 14px;
+      border-radius: 16px; padding: 14px; margin-bottom: 14px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
     .sp-streak-strip {
       display: flex; flex-wrap: wrap; gap: 8px;
       align-items: center; justify-content: space-between;
-      padding-bottom: 10px;
-      border-bottom: 1px dashed rgba(251, 191, 36, 0.35);
+      padding-bottom: 10px; border-bottom: 1px dashed rgba(251, 191, 36, 0.35);
       margin-bottom: 10px;
     }
     .sp-pill {
       display: inline-flex; align-items: center; gap: 5px;
-      padding: 4px 10px; border-radius: 999px;
-      font-size: 12px; font-weight: 800;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #fff;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.45); color: #fff;
     }
     .sp-pill.fire { background: linear-gradient(135deg, #ea580c, #f59e0b); border-color: #fde047; color: #1c0f00; }
     .sp-pill.lvl { background: rgba(124, 58, 237, 0.28); border-color: #a78bfa; color: #ede9fe; }
@@ -63,152 +57,242 @@
     .sp-rf-timer.urgent { color: #f87171; }
     .sp-toast {
       position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
-      z-index: 10050; background: linear-gradient(135deg, #065f46, #047857);
+      z-index: 10080; background: linear-gradient(135deg, #065f46, #047857);
       color: #ffffff; border: 2px solid #6ee7b7; border-radius: 14px;
       padding: 10px 16px; font-size: 13.5px; font-weight: 800;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55); max-width: 92vw; text-align: center;
       pointer-events: none;
     }
 
-    /* ===== TRUE FULL-SCREEN INSTAGRAM-STYLE REELS OVERLAY ===== */
+    /* ===== PRO FULL-SCREEN INSTAGRAM-GRADE REELS STUDIO OVERLAY ===== */
     #fsReelsOverlay {
-      position: fixed; inset: 0; width: 100vw; height: 100dvh; height: 100vh;
+      position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh;
       z-index: 9800; background: #040712; display: none; flex-direction: column;
       overflow: hidden; overscroll-behavior: contain; touch-action: none;
       font-family: inherit; color: #ffffff;
     }
     #fsReelsOverlay.open { display: flex; }
+
+    /* Ambient glowing background orbs (lightweight GPU layers) */
+    .fsr-orb {
+      position: absolute; border-radius: 50%; pointer-events: none; filter: blur(42px); opacity: 0.34; z-index: 0;
+    }
+    .fsr-orb.one { width: 240px; height: 240px; top: -40px; right: -50px; background: #38bdf8; }
+    .fsr-orb.two { width: 260px; height: 260px; bottom: -60px; left: -60px; background: #f59e0b; }
+
+    /* Story-style segmented progress bar */
+    .fsr-seg-bar {
+      position: relative; z-index: 5; display: flex; gap: 3px;
+      padding: max(8px, env(safe-area-inset-top)) 10px 4px;
+    }
+    .fsr-seg {
+      flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,0.2); overflow: hidden;
+    }
+    .fsr-seg.done { background: #34d399; }
+    .fsr-seg.cur { background: linear-gradient(90deg, #fbbf24, #38bdf8); }
+
     .fsr-top-bar {
       position: relative; z-index: 5;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: max(10px, env(safe-area-inset-top)) 12px 8px;
-      background: linear-gradient(180deg, rgba(4,7,18,0.88) 0%, rgba(4,7,18,0) 100%);
+      padding: 4px 12px 6px;
     }
     .fsr-close-btn {
-      width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.28);
-      background: rgba(15,23,42,0.72); color: #fff; font-size: 16px; font-weight: 900;
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.26);
+      background: rgba(10,18,36,0.68); color: #fff; font-size: 16px; font-weight: 900;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      backdrop-filter: blur(8px);
     }
     .fsr-chap-pill {
       flex: 1; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 7px 12px; border-radius: 999px;
-      background: rgba(15,23,42,0.76); border: 1px solid rgba(251,191,36,0.55);
-      color: #fde68a; font-size: 12.2px; font-weight: 800; cursor: pointer;
+      background: rgba(10,18,36,0.72); border: 1px solid rgba(251,191,36,0.58);
+      color: #fde68a; font-size: 12px; font-weight: 800; cursor: pointer;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .fsr-prog-line {
-      height: 3px; width: 100%; background: rgba(255,255,255,0.14); flex-shrink: 0;
-    }
-    .fsr-prog-fill {
-      height: 100%; background: linear-gradient(90deg, #38bdf8, #fbbf24, #10b981);
-      transition: width 0.25s ease;
+      backdrop-filter: blur(8px);
     }
     .fsr-stage {
-      position: relative; flex: 1; width: 100%; overflow: hidden;
+      position: relative; z-index: 2; flex: 1; width: 100%; overflow: hidden;
       display: flex; flex-direction: column;
     }
     .fsr-slide {
       position: relative; flex: 1; width: 100%; height: 100%;
-      padding: 10px 66px 14px 14px;
+      padding: 6px 66px 10px 12px;
       display: flex; flex-direction: column; justify-content: space-between;
       overflow-y: auto; -webkit-overflow-scrolling: touch;
       will-change: transform, opacity;
       transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
     }
-    .fsr-slide.anim-up { transform: translateY(-34px); opacity: 0.25; }
-    .fsr-slide.anim-down { transform: translateY(34px); opacity: 0.25; }
+    .fsr-slide.dragging { transition: none !important; }
+    .fsr-slide.anim-up { transform: translateY(-42px); opacity: 0.2; }
+    .fsr-slide.anim-down { transform: translateY(42px); opacity: 0.2; }
     .fsr-slide.anim-shake { animation: fsrShake 0.32s ease; }
     @keyframes fsrShake {
       0%, 100% { transform: translateY(0); }
       30% { transform: translateY(-10px); }
       65% { transform: translateY(4px); }
     }
-    .fsr-meta-tags {
-      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px;
+
+    /* Frosted Glass Question Card */
+    .fsr-glass-card {
+      background: rgba(9, 16, 36, 0.56);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      border-radius: 18px;
+      padding: 14px 13px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
+    .fsr-meta-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 9px; }
     .fsr-q-box {
-      font-size: 18px; font-weight: 900; line-height: 1.5; color: #ffffff;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.45);
-      margin-bottom: 12px;
+      font-size: 17.5px; font-weight: 900; line-height: 1.5; color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.45); margin-bottom: 11px;
     }
-    .fsr-opts {
-      display: flex; flex-direction: column; gap: 9px;
-    }
+    .fsr-opts { display: flex; flex-direction: column; gap: 8px; }
     .fsr-opt {
-      width: 100%; text-align: left; padding: 11px 13px; border-radius: 13px;
-      border: 1.5px solid rgba(255,255,255,0.24);
-      background: rgba(8, 14, 30, 0.62);
-      color: #f8fafc; font-size: 14px; font-weight: 700; line-height: 1.45;
-      cursor: pointer; font-family: inherit;
+      width: 100%; text-align: left; padding: 10px 12px; border-radius: 13px;
+      border: 1.5px solid rgba(255,255,255,0.22);
+      background: rgba(15, 23, 42, 0.66);
+      color: #f8fafc; font-size: 13.8px; font-weight: 700; line-height: 1.45;
+      cursor: pointer; font-family: inherit; white-space: pre-line;
       transition: transform 0.1s ease, background 0.18s ease, border-color 0.18s ease;
-      white-space: pre-line;
     }
     .fsr-opt:active { transform: scale(0.985); }
-    .fsr-opt.big-opt { font-size: 12.8px; padding: 9px 11px; line-height: 1.45; }
-    .fsr-opt.ok { background: rgba(6, 95, 70, 0.85); border-color: #34d399; color: #ecfdf5; }
-    .fsr-opt.bad { background: rgba(153, 27, 27, 0.85); border-color: #f87171; color: #fef2f2; }
+    .fsr-opt.big-opt { font-size: 12.6px; padding: 8px 10px; line-height: 1.42; }
+    .fsr-opt.ok { background: linear-gradient(135deg, rgba(6,95,70,0.92), rgba(4,120,87,0.88)); border-color: #34d399; color: #ecfdf5; box-shadow: 0 0 14px rgba(16,185,129,0.35); }
+    .fsr-opt.bad { background: linear-gradient(135deg, rgba(153,27,27,0.92), rgba(185,28,28,0.85)); border-color: #f87171; color: #fef2f2; }
     .fsr-explain {
-      margin-top: 12px; padding: 12px 13px; border-radius: 14px;
-      background: rgba(5, 10, 24, 0.84); border: 1.5px solid rgba(251, 191, 36, 0.65);
-      font-size: 13.4px; line-height: 1.6; color: #fef3c7; white-space: pre-line;
+      margin-top: 10px; padding: 11px 12px; border-radius: 13px;
+      background: rgba(5, 10, 24, 0.86); border: 1.5px solid rgba(251, 191, 36, 0.68);
+      font-size: 13.2px; line-height: 1.58; color: #fef3c7; white-space: pre-line;
+    }
+
+    /* Bottom Creator Bar (Student Photo + Name + Live Music Ticker) */
+    .fsr-bottom-area {
+      margin-top: 10px; display: flex; flex-direction: column; gap: 8px;
+      padding-bottom: max(4px, env(safe-area-inset-bottom));
     }
     .fsr-swipe-cue {
-      margin-top: 14px; text-align: center; padding: 8px 10px; border-radius: 999px;
-      background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(52, 211, 153, 0.65);
-      color: #a7f3d0; font-size: 12.5px; font-weight: 800;
-      animation: fsrFloatUp 1.4s ease-in-out infinite;
+      text-align: center; padding: 7px 10px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.24); border: 1px solid rgba(52, 211, 153, 0.7);
+      color: #a7f3d0; font-size: 12.2px; font-weight: 800;
+      animation: fsrFloatUp 1.35s ease-in-out infinite;
     }
     .fsr-lock-cue {
-      margin-top: 14px; text-align: center; padding: 7px 10px; border-radius: 999px;
-      background: rgba(15, 23, 42, 0.55); border: 1px dashed rgba(255, 255, 255, 0.25);
-      color: #cbd5e1; font-size: 11.8px; font-weight: 700;
+      text-align: center; padding: 6px 10px; border-radius: 999px;
+      background: rgba(10, 18, 36, 0.56); border: 1px dashed rgba(255, 255, 255, 0.24);
+      color: #cbd5e1; font-size: 11.4px; font-weight: 700;
     }
     @keyframes fsrFloatUp {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-5px); }
     }
+    .fsr-creator-row {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(7, 13, 28, 0.62); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 14px; padding: 7px 10px; backdrop-filter: blur(10px);
+    }
+    .fsr-creator-av-wrap {
+      position: relative; width: 42px; height: 42px; flex-shrink: 0; cursor: pointer;
+    }
+    .fsr-creator-av {
+      width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
+      border: 2.2px solid #fbbf24; box-shadow: 0 0 12px rgba(251,191,36,0.45);
+      background: #081226; display: block;
+    }
+    .fsr-av-cam {
+      position: absolute; right: -2px; bottom: -2px;
+      width: 17px; height: 17px; border-radius: 50%;
+      background: #0284c7; border: 1.5px solid #fff; color: #fff;
+      font-size: 9px; display: flex; align-items: center; justify-content: center;
+    }
+    .fsr-creator-meta { min-width: 0; flex: 1; }
+    .fsr-creator-name {
+      font-size: 13.5px; font-weight: 900; color: #ffffff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .fsr-music-ticker {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 3px;
+      font-size: 11.2px; font-weight: 700; color: #7dd3fc; cursor: pointer;
+      max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
 
-    /* Right-side Instagram-style vertical icon rail */
+    /* Animated Equalizer Bars */
+    .fsr-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
+    .fsr-eq span {
+      width: 2.5px; background: #fbbf24; border-radius: 2px;
+      animation: fsrEqBounce 0.7s ease-in-out infinite;
+    }
+    .fsr-eq span:nth-child(2) { animation-delay: 0.18s; background: #38bdf8; }
+    .fsr-eq span:nth-child(3) { animation-delay: 0.34s; background: #34d399; }
+    .fsr-eq.paused span { animation: none; height: 3px !important; opacity: 0.45; }
+    @keyframes fsrEqBounce {
+      0%, 100% { height: 3px; }
+      50% { height: 11px; }
+    }
+
+    /* Right-side Instagram-style vertical icon rail + Spinning Vinyl Disc */
     .fsr-rail {
-      position: absolute; right: 8px; bottom: 26px; z-index: 6;
-      display: flex; flex-direction: column; gap: 14px; align-items: center;
+      position: absolute; right: 7px; bottom: 16px; z-index: 6;
+      display: flex; flex-direction: column; gap: 12px; align-items: center;
     }
     .fsr-rail-btn {
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      background: none; border: none; color: #ffffff; cursor: pointer;
-      font-family: inherit; padding: 0;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      background: none; border: none; color: #ffffff; cursor: pointer; font-family: inherit; padding: 0;
     }
     .fsr-rail-ico {
       width: 44px; height: 44px; border-radius: 50%;
       background: rgba(8, 15, 32, 0.72); border: 1.5px solid rgba(255,255,255,0.28);
       display: flex; align-items: center; justify-content: center;
-      font-size: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-      transition: transform 0.14s ease, background 0.18s ease;
+      font-size: 19px; box-shadow: 0 4px 12px rgba(0,0,0,0.42);
+      backdrop-filter: blur(8px); transition: transform 0.14s ease, background 0.18s ease;
     }
     .fsr-rail-btn:active .fsr-rail-ico { transform: scale(1.16); }
-    .fsr-rail-btn.liked .fsr-rail-ico { background: rgba(225, 29, 72, 0.85); border-color: #fda4af; }
-    .fsr-rail-btn.active-on .fsr-rail-ico { background: rgba(16, 185, 129, 0.72); border-color: #6ee7b7; }
-    .fsr-rail-lbl {
-      font-size: 10px; font-weight: 800; color: #f1f5f9;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+    .fsr-rail-btn.liked .fsr-rail-ico { background: rgba(225, 29, 72, 0.88); border-color: #fda4af; }
+    .fsr-rail-btn.active-on .fsr-rail-ico { background: rgba(16, 185, 129, 0.78); border-color: #6ee7b7; }
+    .fsr-rail-lbl { font-size: 9.8px; font-weight: 800; color: #f1f5f9; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
+
+    /* Spinning Vinyl Music Disc */
+    .fsr-vinyl {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: radial-gradient(circle, #fbbf24 0%, #fbbf24 22%, #0f172a 26%, #1e293b 52%, #0f172a 76%, #38bdf8 100%);
+      border: 2px solid rgba(251,191,36,0.85);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; box-shadow: 0 0 14px rgba(251,191,36,0.38);
+      animation: fsrSpin 4.2s linear infinite;
+    }
+    .fsr-vinyl.paused { animation-play-state: paused; opacity: 0.6; }
+    @keyframes fsrSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* Center Floating Heart Burst Animation */
+    .fsr-heart-burst {
+      position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%) scale(0.3);
+      font-size: 86px; z-index: 10040; pointer-events: none; opacity: 0;
+      animation: fsrHeartPop 0.72s ease-out forwards;
+      filter: drop-shadow(0 0 22px rgba(244,63,94,0.85));
+    }
+    @keyframes fsrHeartPop {
+      0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0.95; }
+      45% { transform: translate(-50%, -58%) scale(1.22); opacity: 1; }
+      100% { transform: translate(-50%, -82%) scale(1.38); opacity: 0; }
     }
 
-    /* Chapter Picker Sheet inside Full-Screen Reels */
-    #fsrChapSheet {
-      position: fixed; inset: 0; z-index: 9920;
+    /* Bottom Sheets (Chapter Picker & Pro Music Mixer) */
+    .fsr-sheet-backdrop {
+      position: fixed; inset: 0; z-index: 9930;
       background: rgba(4, 7, 18, 0.82); display: none;
       align-items: flex-end; justify-content: center;
     }
-    #fsrChapSheet.open { display: flex; }
+    .fsr-sheet-backdrop.open { display: flex; }
     .fsr-sheet-box {
-      width: 100%; max-width: 560px; max-height: 76vh;
+      width: 100%; max-width: 560px; max-height: 78vh;
       background: #0b152a; border-top: 2px solid #fbbf24;
       border-radius: 20px 20px 0 0; padding: 14px;
       display: flex; flex-direction: column; overflow: hidden;
     }
     .fsr-sheet-list {
-      overflow-y: auto; margin-top: 10px; display: flex; flex-direction: column; gap: 7px;
-      padding-bottom: 14px;
+      overflow-y: auto; margin-top: 10px; display: flex; flex-direction: column; gap: 7px; padding-bottom: 12px;
     }
     .fsr-chap-row {
       width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px;
@@ -217,6 +301,9 @@
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .fsr-chap-row.cur { border-color: #fbbf24; background: rgba(245,158,11,0.18); color: #fde68a; }
+    .fsr-mixer-slider {
+      width: 100%; accent-color: #fbbf24; height: 7px; cursor: pointer;
+    }
   `;
   document.head.appendChild(st);
 
@@ -230,12 +317,12 @@
   ];
 
   const REEL_GRADIENTS = [
-    "linear-gradient(160deg, #17133b 0%, #241d5c 48%, #090f24 100%)",
-    "linear-gradient(160deg, #063b33 0%, #0d5c55 50%, #071f33 100%)",
-    "linear-gradient(160deg, #3b135c 0%, #581c5f 48%, #130f2c 100%)",
-    "linear-gradient(160deg, #4a1d0b 0%, #732c11 45%, #161110 100%)",
-    "linear-gradient(160deg, #0a3454 0%, #154285 50%, #0a1024 100%)",
-    "linear-gradient(160deg, #5c1033 0%, #7a1847 45%, #170d26 100%)"
+    "linear-gradient(160deg, #100d2e 0%, #1e1852 46%, #070d1f 100%)",
+    "linear-gradient(160deg, #052e29 0%, #0b4f4a 48%, #061b2e 100%)",
+    "linear-gradient(160deg, #2d0e4a 0%, #4a1554 48%, #0e0b24 100%)",
+    "linear-gradient(160deg, #3b1709 0%, #63250e 45%, #120e0d 100%)",
+    "linear-gradient(160deg, #072642 0%, #103770 48%, #070d20 100%)",
+    "linear-gradient(160deg, #470c29 0%, #69133d 45%, #120a20 100%)"
   ];
 
   const REEL_BOOKS = [
@@ -276,7 +363,8 @@
         todayReels: 0, todayRapid: 0, todayWeakFixed: 0, todayCelebrated: false,
         likedReels: {}, savedReels: [], bookProgress: {},
         weakPool: [], rapidBestScore: 0, rapidGamesPlayed: 0,
-        weeklyLog: {}, reelsMusicOn: true, reelsVoiceOn: true
+        weeklyLog: {}, reelsMusicOn: true, reelsVoiceOn: true,
+        musicVol: 70, musicTrackIdx: 0, musicAutoSwitch: true
       };
     }
     const sp = state.studySpark;
@@ -304,6 +392,9 @@
     if (!sp.weeklyLog || typeof sp.weeklyLog !== "object") sp.weeklyLog = {};
     if (typeof sp.reelsMusicOn === "undefined") sp.reelsMusicOn = true;
     if (typeof sp.reelsVoiceOn === "undefined") sp.reelsVoiceOn = true;
+    if (typeof sp.musicVol !== "number" || isNaN(sp.musicVol)) sp.musicVol = 70;
+    if (typeof sp.musicTrackIdx !== "number" || isNaN(sp.musicTrackIdx)) sp.musicTrackIdx = 0;
+    if (typeof sp.musicAutoSwitch === "undefined") sp.musicAutoSwitch = true;
     return sp;
   }
 
@@ -316,6 +407,14 @@
     div.textContent = msg;
     document.body.appendChild(div);
     setTimeout(() => { if (div && div.parentNode) div.remove(); }, 3000);
+  }
+
+  function triggerHeartBurstAnimation() {
+    const el = document.createElement("div");
+    el.className = "fsr-heart-burst";
+    el.textContent = "❤️";
+    document.body.appendChild(el);
+    setTimeout(() => { if (el && el.parentNode) el.remove(); }, 760);
   }
 
   function playSparkTone(type) {
@@ -339,7 +438,7 @@
         osc.frequency.exponentialRampToValueAtTime(145, now + 0.13);
       }
       g.gain.setValueAtTime(0.001, now);
-      g.gain.exponentialRampToValueAtTime(0.10, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.11, now + 0.02);
       g.gain.exponentialRampToValueAtTime(0.001, now + (type === "win" ? 0.34 : 0.16));
       osc.connect(g); g.connect(ac.destination);
       osc.start(now); osc.stop(now + 0.36);
@@ -350,20 +449,10 @@
     const sp = ensureSparkState();
     const today = getTodayISO();
     if (!sp.weeklyLog[today]) sp.weeklyLog[today] = { reels: 0, rapid: 0, xp: 0 };
-
-    if (xpGain > 0) {
-      sp.xp = (sp.xp || 0) + xpGain;
-      sp.weeklyLog[today].xp += xpGain;
-    }
-    if (fieldName === "reel") {
-      sp.todayReels += 1;
-      sp.weeklyLog[today].reels += 1;
-    } else if (fieldName === "rapid") {
-      sp.todayRapid += 1;
-      sp.weeklyLog[today].rapid += 1;
-    } else if (fieldName === "weak") {
-      sp.todayWeakFixed += 1;
-    }
+    if (xpGain > 0) { sp.xp = (sp.xp || 0) + xpGain; sp.weeklyLog[today].xp += xpGain; }
+    if (fieldName === "reel") { sp.todayReels += 1; sp.weeklyLog[today].reels += 1; }
+    else if (fieldName === "rapid") { sp.todayRapid += 1; sp.weeklyLog[today].rapid += 1; }
+    else if (fieldName === "weak") { sp.todayWeakFixed += 1; }
 
     const hitMinToday = (sp.todayReels >= 5 || sp.todayRapid >= 1 || sp.todayWeakFixed >= 1);
     if (hitMinToday && sp.lastActiveDate !== today) {
@@ -394,24 +483,91 @@
   }
 
   // =========================================================================
-  // 4. 100% OFFLINE CINEMATIC MOTIVATIONAL MOVIE-STYLE MUSIC ENGINE (0 KB!)
-  //    Soft inspiring piano + warm cinematic string pad + Smart Auto-Ducking!
+  // 4. PRO MULTI-TRACK MOTIVATIONAL MUSIC ENGINE (0-100% SLIDER + 3 BUILT-IN
+  //    ENERGETIC CINEMATIC TRACKS + AUTO-LOADING AI MP3 PLAYLIST!)
   // =========================================================================
-  const _cinematicMusic = {
+  const BUILTIN_TRACKS = [
+    {
+      id: "builtin_1", type: "synth", name: "लक्ष्य की उड़ान (जोशीला पियानो व बीट)", mood: "ऊर्जावान",
+      barMs: 2050, kick: true,
+      chords: [
+        { bass: 130.81, pad: [261.63, 329.63, 392.00], arp: [523.25, 659.25, 783.99, 1046.50, 783.99, 659.25] },
+        { bass: 98.00,  pad: [246.94, 293.66, 392.00], arp: [493.88, 587.33, 783.99, 987.77, 783.99, 587.33] },
+        { bass: 110.00, pad: [261.63, 329.63, 440.00], arp: [523.25, 659.25, 880.00, 1046.50, 880.00, 659.25] },
+        { bass: 87.31,  pad: [261.63, 349.23, 440.00], arp: [523.25, 698.46, 880.00, 1046.50, 880.00, 698.46] }
+      ]
+    },
+    {
+      id: "builtin_2", type: "synth", name: "विजय पथ (सिनेमैटिक फ़िल्मी जोश)", mood: "दमदार",
+      barMs: 1850, kick: true,
+      chords: [
+        { bass: 146.83, pad: [293.66, 349.23, 440.00], arp: [587.33, 698.46, 880.00, 1174.66, 880.00, 698.46] },
+        { bass: 116.54, pad: [233.08, 293.66, 349.23], arp: [466.16, 587.33, 698.46, 932.33, 698.46, 587.33] },
+        { bass: 174.61, pad: [261.63, 349.23, 440.00], arp: [523.25, 698.46, 880.00, 1046.50, 880.00, 698.46] },
+        { bass: 130.81, pad: [261.63, 329.63, 392.00], arp: [523.25, 659.25, 783.99, 1046.50, 783.99, 659.25] }
+      ]
+    },
+    {
+      id: "builtin_3", type: "synth", name: "एकाग्रता लय (मधुर पियानो व स्ट्रिंग्स)", mood: "शांत फोकस",
+      barMs: 2500, kick: false,
+      chords: [
+        { bass: 164.81, pad: [246.94, 329.63, 392.00], arp: [493.88, 659.25, 783.99, 659.25] },
+        { bass: 130.81, pad: [261.63, 329.63, 392.00], arp: [523.25, 659.25, 783.99, 659.25] },
+        { bass: 196.00, pad: [246.94, 293.66, 392.00], arp: [587.33, 783.99, 987.77, 783.99] },
+        { bass: 146.83, pad: [220.00, 293.66, 369.99], arp: [587.33, 739.99, 880.00, 739.99] }
+      ]
+    }
+  ];
+
+  const _musicEngine = {
+    tracks: BUILTIN_TRACKS.slice(),
+    playlistLoaded: false,
     ctx: null,
     masterGain: null,
+    mp3El: null,
     running: false,
     stepTimer: null,
     duckTimer: null,
-    stepIdx: 0,
-    // Inspiring movie score progression: Cmaj7 -> Gsus -> Am7 -> Fmaj7 (uplifting & calm!)
-    chords: [
-      { bass: 130.81, pad: [261.63, 329.63, 392.00], arp: [523.25, 659.25, 783.99, 659.25] }, // C major
-      { bass: 98.00,  pad: [246.94, 293.66, 392.00], arp: [493.88, 587.33, 783.99, 587.33] }, // G major
-      { bass: 110.00, pad: [261.63, 329.63, 440.00], arp: [523.25, 659.25, 880.00, 659.25] }, // A minor
-      { bass: 87.31,  pad: [261.63, 349.23, 440.00], arp: [523.25, 698.46, 880.00, 698.46] }  // F major
-    ]
+    barIdx: 0,
+    reelsSinceSwitch: 0
   };
+
+  // Auto-load optional AI MP3 tracks from ./music_playlist.json (zero code edit needed later!)
+  function loadExternalMusicPlaylist() {
+    if (_musicEngine.playlistLoaded) return;
+    _musicEngine.playlistLoaded = true;
+    try {
+      fetch("./music_playlist.json", { cache: "no-cache" })
+        .then(r => (r && r.ok) ? r.json() : null)
+        .then(data => {
+          if (data && Array.isArray(data.tracks) && data.tracks.length) {
+            const custom = data.tracks
+              .filter(t => t && t.file)
+              .map((t, i) => ({
+                id: t.id || ("ai_mp3_" + (i + 1)),
+                type: "mp3",
+                name: t.name || ("AI प्रेरक धुन " + (i + 1)),
+                mood: t.mood || "AI म्यूज़िक",
+                file: t.file
+              }));
+            if (custom.length) {
+              // Put user's custom AI MP3 tracks FIRST, keep built-in tracks as reliable offline backup!
+              _musicEngine.tracks = custom.concat(BUILTIN_TRACKS);
+            }
+          }
+        }).catch(() => {});
+    } catch (e) {}
+  }
+  loadExternalMusicPlaylist();
+
+  function getActiveTrack() {
+    const sp = ensureSparkState();
+    const list = _musicEngine.tracks;
+    if (!list.length) return BUILTIN_TRACKS[0];
+    const idx = ((sp.musicTrackIdx % list.length) + list.length) % list.length;
+    sp.musicTrackIdx = idx;
+    return list[idx];
+  }
 
   function isAppSpeakingNow() {
     try {
@@ -421,7 +577,14 @@
     return false;
   }
 
-  function playSoftNote(ctx, dest, freq, type, startTime, dur, peakGain) {
+  function computeEffectiveVol() {
+    const sp = ensureSparkState();
+    const userRatio = Math.max(0, Math.min(1, (Number(sp.musicVol) || 0) / 100));
+    // Smart Auto-Ducking: keeps energizing vibe (~38%) even while voice speaks, full power (100%) between lines!
+    return isAppSpeakingNow() ? (userRatio * 0.38) : userRatio;
+  }
+
+  function playSynthTone(ctx, dest, freq, type, startTime, dur, peakGain) {
     try {
       const osc = ctx.createOscillator();
       const flt = ctx.createBiquadFilter();
@@ -429,81 +592,141 @@
       osc.type = type;
       osc.frequency.setValueAtTime(freq, startTime);
       flt.type = "lowpass";
-      flt.frequency.setValueAtTime(type === "sine" ? 1400 : 1100, startTime);
+      flt.frequency.setValueAtTime(type === "sine" ? 2100 : 1450, startTime);
       g.gain.setValueAtTime(0.0001, startTime);
-      g.gain.linearRampToValueAtTime(peakGain, startTime + Math.min(0.18, dur * 0.25));
+      g.gain.linearRampToValueAtTime(peakGain, startTime + Math.min(0.08, dur * 0.2));
       g.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
-      osc.connect(flt);
-      flt.connect(g);
-      g.connect(dest);
-      osc.start(startTime);
-      osc.stop(startTime + dur + 0.05);
+      osc.connect(flt); flt.connect(g); g.connect(dest);
+      osc.start(startTime); osc.stop(startTime + dur + 0.04);
     } catch (e) {}
   }
 
-  function startCinematicMusic() {
-    const sp = ensureSparkState();
-    if (!sp.reelsMusicOn) return;
-    if (_cinematicMusic.running) return;
+  function playSoftKick(ctx, dest, startTime) {
+    try {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(125, startTime);
+      osc.frequency.exponentialRampToValueAtTime(42, startTime + 0.14);
+      g.gain.setValueAtTime(0.001, startTime);
+      g.gain.linearRampToValueAtTime(0.45, startTime + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.001, startTime + 0.22);
+      osc.connect(g); g.connect(dest);
+      osc.start(startTime); osc.stop(startTime + 0.24);
+    } catch (e) {}
+  }
+
+  function stopReelsMusic() {
+    _musicEngine.running = false;
+    if (_musicEngine.stepTimer) { clearInterval(_musicEngine.stepTimer); _musicEngine.stepTimer = null; }
+    if (_musicEngine.duckTimer) { clearInterval(_musicEngine.duckTimer); _musicEngine.duckTimer = null; }
+    try {
+      if (_musicEngine.mp3El) { _musicEngine.mp3El.pause(); }
+    } catch (e) {}
+    try {
+      if (_musicEngine.masterGain && _musicEngine.ctx) {
+        _musicEngine.masterGain.gain.setTargetAtTime(0.0001, _musicEngine.ctx.currentTime, 0.06);
+      }
+    } catch (e) {}
+  }
+
+  function startSynthTrack(track) {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
-      if (!_cinematicMusic.ctx) {
-        _cinematicMusic.ctx = new AC();
-        _cinematicMusic.masterGain = _cinematicMusic.ctx.createGain();
-        _cinematicMusic.masterGain.gain.setValueAtTime(0.05, _cinematicMusic.ctx.currentTime);
-        _cinematicMusic.masterGain.connect(_cinematicMusic.ctx.destination);
+      if (!_musicEngine.ctx) {
+        _musicEngine.ctx = new AC();
+        _musicEngine.masterGain = _musicEngine.ctx.createGain();
+        _musicEngine.masterGain.gain.setValueAtTime(0.001, _musicEngine.ctx.currentTime);
+        _musicEngine.masterGain.connect(_musicEngine.ctx.destination);
       }
-      if (_cinematicMusic.ctx.state === "suspended") {
-        _cinematicMusic.ctx.resume().catch(() => {});
-      }
-      _cinematicMusic.running = true;
+      if (_musicEngine.ctx.state === "suspended") _musicEngine.ctx.resume().catch(() => {});
 
       const tickBar = () => {
-        if (!_cinematicMusic.running || !_cinematicMusic.ctx) return;
-        const ctx = _cinematicMusic.ctx;
-        const dest = _cinematicMusic.masterGain;
-        const now = ctx.currentTime + 0.04;
-        const ch = _cinematicMusic.chords[_cinematicMusic.stepIdx % _cinematicMusic.chords.length];
-        _cinematicMusic.stepIdx++;
+        if (!_musicEngine.running || !_musicEngine.ctx) return;
+        const ctx = _musicEngine.ctx;
+        const dest = _musicEngine.masterGain;
+        const now = ctx.currentTime + 0.03;
+        const ch = track.chords[_musicEngine.barIdx % track.chords.length];
+        _musicEngine.barIdx++;
+        const barSec = track.barMs / 1000;
 
-        // Warm cinematic low bass & lush string pad (3.2 seconds)
-        playSoftNote(ctx, dest, ch.bass, "sine", now, 3.1, 0.26);
-        ch.pad.forEach(f => playSoftNote(ctx, dest, f, "triangle", now, 3.0, 0.075));
+        // Punchy warm bass & rich strings pad
+        playSynthTone(ctx, dest, ch.bass, "sine", now, barSec * 0.96, 0.42);
+        ch.pad.forEach(f => playSynthTone(ctx, dest, f, "triangle", now, barSec * 0.94, 0.14));
 
-        // Gentle inspirational piano-bell arpeggio (4 notes across bar)
-        ch.arp.forEach((f, idx) => {
-          playSoftNote(ctx, dest, f, "sine", now + idx * 0.78, 1.05, 0.095);
+        // Energetic driving pulse kick (motivational movie feel)
+        if (track.kick) {
+          playSoftKick(ctx, dest, now);
+          playSoftKick(ctx, dest, now + barSec * 0.5);
+        }
+
+        // Bright inspiring piano/chime melody arpeggio
+        const stepGap = barSec / ch.arp.length;
+        ch.arp.forEach((f, i) => {
+          playSynthTone(ctx, dest, f, "sine", now + i * stepGap, stepGap * 1.35, 0.22);
         });
       };
 
       tickBar();
-      _cinematicMusic.stepTimer = setInterval(tickBar, 3150);
-
-      // Smart Auto-Ducking: Whisper-soft during voice narration, gentle swell during silence!
-      _cinematicMusic.duckTimer = setInterval(() => {
-        if (!_cinematicMusic.running || !_cinematicMusic.ctx || !_cinematicMusic.masterGain) return;
-        const target = isAppSpeakingNow() ? 0.032 : 0.16;
-        try {
-          _cinematicMusic.masterGain.gain.setTargetAtTime(target, _cinematicMusic.ctx.currentTime, 0.16);
-        } catch (e) {}
-      }, 180);
+      _musicEngine.stepTimer = setInterval(tickBar, track.barMs);
     } catch (e) {}
   }
 
-  function stopCinematicMusic() {
-    _cinematicMusic.running = false;
-    if (_cinematicMusic.stepTimer) { clearInterval(_cinematicMusic.stepTimer); _cinematicMusic.stepTimer = null; }
-    if (_cinematicMusic.duckTimer) { clearInterval(_cinematicMusic.duckTimer); _cinematicMusic.duckTimer = null; }
-    try {
-      if (_cinematicMusic.masterGain && _cinematicMusic.ctx) {
-        _cinematicMusic.masterGain.gain.setTargetAtTime(0.0001, _cinematicMusic.ctx.currentTime, 0.08);
+  function startReelsMusic() {
+    const sp = ensureSparkState();
+    if (!sp.reelsMusicOn || Number(sp.musicVol) <= 0) { stopReelsMusic(); return; }
+    stopReelsMusic();
+    _musicEngine.running = true;
+
+    const track = getActiveTrack();
+    if (track.type === "mp3" && track.file) {
+      try {
+        if (!_musicEngine.mp3El) _musicEngine.mp3El = new Audio();
+        const a = _musicEngine.mp3El;
+        a.loop = false;
+        a.src = track.file;
+        a.volume = Math.max(0, Math.min(1, computeEffectiveVol()));
+        a.onended = () => {
+          if (_musicEngine.running && ensureSparkState().musicAutoSwitch) {
+            window.cycleReelsMusicTrack(1, true);
+          } else if (_musicEngine.running) {
+            a.currentTime = 0; a.play().catch(() => {});
+          }
+        };
+        a.onerror = () => {
+          // Seamless fallback to built-in energetic track if MP3 unavailable offline
+          if (_musicEngine.running) startSynthTrack(BUILTIN_TRACKS[0]);
+        };
+        const pr = a.play();
+        if (pr && typeof pr.catch === "function") {
+          pr.catch(() => { if (_musicEngine.running) startSynthTrack(BUILTIN_TRACKS[0]); });
+        }
+      } catch (e) {
+        startSynthTrack(BUILTIN_TRACKS[0]);
       }
-    } catch (e) {}
+    } else {
+      startSynthTrack(track);
+    }
+
+    // Live volume + smart auto-ducking loop
+    _musicEngine.duckTimer = setInterval(() => {
+      if (!_musicEngine.running) return;
+      const eff = computeEffectiveVol();
+      if (_musicEngine.mp3El && !_musicEngine.mp3El.paused) {
+        _musicEngine.mp3El.volume = Math.max(0, Math.min(1, eff));
+      }
+      if (_musicEngine.masterGain && _musicEngine.ctx) {
+        try {
+          // Scale cleanly up to 0.72 peak gain at 100% slider (much louder & clearer than v4.7!)
+          _musicEngine.masterGain.gain.setTargetAtTime(Math.max(0.0001, eff * 0.72), _musicEngine.ctx.currentTime, 0.12);
+        } catch (e) {}
+      }
+    }, 150);
   }
 
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stopCinematicMusic();
+    if (document.hidden) stopReelsMusic();
   });
 
   // =========================================================================
@@ -514,16 +737,17 @@
     bookId: "geo",
     bookName: "भूगोल",
     bookIcon: "🌍",
-    chapters: [],     // List of chapters for selected book
-    chapIdx: 0,       // Current chapter index (0 .. chapters.length - 1)
-    cards: [],        // Twisted annual-exam question cards + end-of-chapter celebration card
-    cardIdx: 0,       // Current card index inside chapter
-    answeredMap: {},  // { cardIdx: { pickedIdx, isCorrect } }
+    chapters: [],
+    chapIdx: 0,
+    cards: [],
+    cardIdx: 0,
+    answeredMap: {},
     chapCorrect: 0,
     chapTotal: 0,
     speakDebounce: null,
     touchStartY: 0,
     touchStartX: 0,
+    touchDragging: false,
     wheelLockTs: 0,
     savedMode: false
   };
@@ -531,17 +755,13 @@
   function getBookChaptersList(bookId) {
     if (bookId === "comp") {
       const chaps = (window.AASHENEE_COMPUTER_DATA && window.AASHENEE_COMPUTER_DATA.chapters) || [];
-      return chaps.map((c, idx) => ({
-        uid: "comp_" + c.no,
-        chapNo: c.no,
-        shortTitle: c.titleHi,
-        title: "अध्याय " + c.no + ": " + c.titleHi,
-        rawComp: c
+      return chaps.map(c => ({
+        uid: "comp_" + c.no, chapNo: c.no, shortTitle: c.titleHi,
+        title: "अध्याय " + c.no + ": " + c.titleHi, rawComp: c
       }));
     }
     if (typeof getVarshikCatalog === "function") {
-      const all = getVarshikCatalog();
-      return all.filter(c => c.subId === bookId);
+      return getVarshikCatalog().filter(c => c.subId === bookId);
     }
     return [];
   }
@@ -552,72 +772,48 @@
 
     if (bookId === "comp") {
       const bank = (window.AASHENEE_COMPUTER_DATA && window.AASHENEE_COMPUTER_DATA.quizBank) || [];
-      const chQs = bank.filter(q => q.ch === chapObj.chapNo);
-      // 1. Direct MCQ + Blank + TF twists for Computer Chapter
-      chQs.forEach((q, i) => {
+      bank.filter(q => q.ch === chapObj.chapNo).forEach((q, i) => {
         cards.push({
           uid: "comp_" + chapObj.chapNo + "_mcq_" + i,
-          kind: "सही विकल्प (MCQ)",
-          marks: 1,
-          isBig: false,
-          chap: chapObj.shortTitle,
-          q: q.qHi + "\n(" + q.qEn + ")",
-          speakQ: "सही विकल्प चुनिए। " + q.qHi,
-          opts: q.opts.slice(),
-          ansIdx: q.ans,
-          ansText: q.opts[q.ans],
+          kind: "सही विकल्प (MCQ)", marks: 1, isBig: false, chap: chapObj.shortTitle,
+          q: q.qHi + "\n(" + q.qEn + ")", speakQ: "सही विकल्प चुनिए। " + q.qHi,
+          opts: q.opts.slice(), ansIdx: q.ans, ansText: q.opts[q.ans],
           explain: q.expHi + "\n(" + q.expEn + ")"
         });
       });
-      // Also convert chapter Q&As into comprehension questions
       const rawCh = chapObj.rawComp;
       if (rawCh && Array.isArray(rawCh.qa)) {
         rawCh.qa.forEach((qa, qi) => {
           const otherAns = (window.AASHENEE_COMPUTER_DATA.chapters || [])
-            .filter(c => c.no !== rawCh.no)
-            .flatMap(c => (c.qa || []).map(x => x.aHi))
-            .slice(0, 3);
+            .filter(c => c.no !== rawCh.no).flatMap(c => (c.qa || []).map(x => x.aHi)).slice(0, 3);
           while (otherAns.length < 3) otherAns.push("यह कथन इस कंप्यूटर अध्याय से संबंधित नहीं है।");
           const opts = [qa.aHi, otherAns[0], otherAns[1], otherAns[2]];
           const rot = (qi + chapObj.chapNo) % 4;
           const shOpts = opts.slice(rot).concat(opts.slice(0, rot));
           cards.push({
             uid: "comp_" + chapObj.chapNo + "_qa_" + qi,
-            kind: "लघु उत्तरीय (3 अंक)",
-            marks: 3,
-            isBig: true,
-            chap: chapObj.shortTitle,
+            kind: "लघु उत्तरीय (3 अंक)", marks: 3, isBig: true, chap: chapObj.shortTitle,
             q: qa.qHi + "\n(" + qa.qEn + ")",
             speakQ: "महत्वपूर्ण प्रश्न। " + qa.qHi + " नीचे दिए गए चार उत्तरों में से सही उत्तर चुनिए।",
-            opts: shOpts,
-            ansIdx: shOpts.indexOf(qa.aHi),
-            ansText: qa.aHi,
+            opts: shOpts, ansIdx: shOpts.indexOf(qa.aHi), ansText: qa.aHi,
             explain: qa.aHi + "\n(" + qa.aEn + ")"
           });
         });
       }
     } else if (typeof buildAutoVoiceQuestions === "function") {
-      // Generates ALL twisted Annual Exam formats for this exact chapter!
-      // (सही विकल्प, रिक्त स्थान, सत्य/असत्य, सही जोड़ी, एक शब्द/वाक्य, 2/3/4 अंक बोर्ड प्रश्न)
       const qs = buildAutoVoiceQuestions(bookId, "mix", seed, [chapObj]) || [];
       qs.forEach((q, i) => {
         cards.push({
           uid: bookId + "_c" + chapObj.chapNo + "_q" + i + "_" + String(q.q || "").slice(0, 18),
-          kind: q.kind || "बोर्ड प्रश्न",
-          marks: q.marks || 1,
-          isBig: !!q.isBig,
-          chap: q.chap || chapObj.shortTitle,
-          q: q.q,
-          speakQ: q.speakQ || q.q,
-          opts: q.opts || [],
-          ansIdx: q.ansIdx,
+          kind: q.kind || "बोर्ड प्रश्न", marks: q.marks || 1, isBig: !!q.isBig,
+          chap: q.chap || chapObj.shortTitle, q: q.q, speakQ: q.speakQ || q.q,
+          opts: q.opts || [], ansIdx: q.ansIdx,
           ansText: q.ansText || ((q.opts && q.opts[q.ansIdx]) || ""),
           explain: q.deepExplain || q.ansText || ""
         });
       });
     }
 
-    // Add End-of-Chapter Celebration Reel Card at the very end
     cards.push({
       isCelebration: true,
       uid: "celeb_" + bookId + "_" + chapIdx,
@@ -636,9 +832,53 @@
     if (!document.getElementById("fsrChapSheet")) {
       const sh = document.createElement("div");
       sh.id = "fsrChapSheet";
+      sh.className = "fsr-sheet-backdrop";
       sh.onclick = function (e) { if (e.target === sh) closeFsrChapterPicker(); };
       document.body.appendChild(sh);
     }
+    if (!document.getElementById("fsrMusicSheet")) {
+      const ms = document.createElement("div");
+      ms.id = "fsrMusicSheet";
+      ms.className = "fsr-sheet-backdrop";
+      ms.onclick = function (e) { if (e.target === ms) closeFsrMusicMixer(); };
+      document.body.appendChild(ms);
+    }
+    if (!document.getElementById("fsrQuickPhotoInput")) {
+      const inp = document.createElement("input");
+      inp.type = "file";
+      inp.accept = "image/*";
+      inp.id = "fsrQuickPhotoInput";
+      inp.style.display = "none";
+      inp.onchange = function (ev) { handleFsrQuickPhotoChange(ev); };
+      document.body.appendChild(inp);
+    }
+  }
+
+  window.triggerFsrProfilePhotoPick = function () {
+    ensureFsReelsDOM();
+    const inp = document.getElementById("fsrQuickPhotoInput");
+    if (inp) inp.click();
+  };
+
+  function handleFsrQuickPhotoChange(ev) {
+    const file = ev && ev.target && ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const applyUrl = function (dataUrl) {
+      if (!state.profile) state.profile = {};
+      state.profile.photo = dataUrl;
+      if (typeof saveState === "function") saveState();
+      if (typeof updateProfileUI === "function") updateProfileUI();
+      showSparkToast("✨ आपकी फ़ोटो हर रील और प्रोफ़ाइल पर सेट हो गई!");
+      if (_fsr.open) renderFullScreenReel("none");
+    };
+    if (typeof compressStudentPhotoFile === "function") {
+      compressStudentPhotoFile(file, applyUrl);
+    } else {
+      const reader = new FileReader();
+      reader.onload = function (e) { applyUrl(e.target.result); };
+      reader.readAsDataURL(file);
+    }
+    ev.target.value = "";
   }
 
   function scheduleReelAutoSpeak(isAnswerMode, isCorrect) {
@@ -654,8 +894,8 @@
     _fsr.speakDebounce = setTimeout(() => {
       if (!_fsr.open || typeof speakTextUniversal !== "function") return;
       if (card.isCelebration) {
-        const msg = "शानदार! अध्याय " + card.chapNo + " पूरा हो गया। अगला अध्याय शुरू करने के लिए ऊपर स्वाइप करें।";
-        speakTextUniversal(msg, "अध्याय पूर्ण", null);
+        const stuName = (state.profile && state.profile.name && state.profile.name !== "विद्यार्थी (Student)") ? (state.profile.name + ", ") : "";
+        speakTextUniversal(stuName + "शानदार! अध्याय " + card.chapNo + " पूरा हो गया। अगला अध्याय शुरू करने के लिए ऊपर स्वाइप करें।", "अध्याय पूर्ण", null);
         return;
       }
       if (isAnswerMode) {
@@ -665,7 +905,7 @@
       } else {
         speakTextUniversal(card.speakQ || card.q, card.kind || "स्टडी रील", null);
       }
-    }, 250);
+    }, 240);
   }
 
   function loadChapterIntoFsReels(chapIdx, startCardIdx) {
@@ -709,7 +949,7 @@
       _fsr.chapTotal = _fsr.cards.length;
       _fsr.open = true;
       document.getElementById("fsReelsOverlay").classList.add("open");
-      startCinematicMusic();
+      startReelsMusic();
       renderFullScreenReel("none");
       scheduleReelAutoSpeak(false, false);
       return;
@@ -717,10 +957,7 @@
 
     const bk = REEL_BOOKS.find(b => b.id === bookId) || REEL_BOOKS[0];
     const chaps = getBookChaptersList(bk.id);
-    if (!chaps.length) {
-      showSparkToast("इस किताब के अध्याय लोड नहीं हो सके।");
-      return;
-    }
+    if (!chaps.length) { showSparkToast("इस किताब के अध्याय लोड नहीं हो सके।"); return; }
 
     _fsr.savedMode = false;
     _fsr.bookId = bk.id;
@@ -737,7 +974,7 @@
 
     _fsr.open = true;
     document.getElementById("fsReelsOverlay").classList.add("open");
-    startCinematicMusic();
+    startReelsMusic();
     loadChapterIntoFsReels(startCh, 0);
   };
 
@@ -745,13 +982,129 @@
     _fsr.open = false;
     if (_fsr.speakDebounce) { clearTimeout(_fsr.speakDebounce); _fsr.speakDebounce = null; }
     if (typeof stopUniversalSpeech === "function") stopUniversalSpeech();
-    stopCinematicMusic();
+    stopReelsMusic();
     const ov = document.getElementById("fsReelsOverlay");
     if (ov) ov.classList.remove("open");
     closeFsrChapterPicker();
+    closeFsrMusicMixer();
     if (typeof renderApp === "function") renderApp();
   };
 
+  // --- Pro Music Mixer Bottom Sheet (0-100% Volume Slider + Multi-Track Selector) ---
+  window.openFsrMusicMixer = function () {
+    ensureFsrReelsDOM();
+    const ms = document.getElementById("fsrMusicSheet");
+    if (!ms) return;
+    const sp = ensureSparkState();
+    const activeTr = getActiveTrack();
+    ms.innerHTML = `
+      <div class="fsr-sheet-box">
+        <div class="flex-between">
+          <div>
+            <div style="font-size:15.5px;font-weight:900;color:#fde047;">🎵 प्रेरक म्यूज़िक मिक्सर (Volume व Track)</div>
+            <div style="font-size:11.5px;color:#94a3b8;">अभी चल रहा है: <strong style="color:#7dd3fc;">${esc(activeTr.name)}</strong></div>
+          </div>
+          <button type="button" class="fsr-close-btn" onclick="closeFsrMusicMixer()">✕</button>
+        </div>
+
+        <div style="margin-top:12px;padding:12px;border-radius:14px;background:rgba(15,23,42,0.85);border:1px solid rgba(251,191,36,0.35);">
+          <div class="flex-between" style="margin-bottom:8px;">
+            <span style="font-size:13px;font-weight:800;color:#fff;">🔊 संगीत की आवाज़ (0% – 100%)</span>
+            <strong id="fsrVolPctTxt" style="font-size:15px;color:#fde047;">${sp.reelsMusicOn ? Math.round(sp.musicVol) : 0}%</strong>
+          </div>
+          <input type="range" min="0" max="100" step="5" value="${sp.reelsMusicOn ? Math.round(sp.musicVol) : 0}" class="fsr-mixer-slider" oninput="setReelsMusicVolume(this.value)">
+          <div class="flex-between mt-12" style="gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn ${sp.reelsMusicOn ? 'btn-danger' : 'btn-green'}" style="padding:6px 11px;font-size:12px;" onclick="toggleFsrMusicFromMixer()">
+              ${sp.reelsMusicOn ? '🔇 संगीत बंद करें' : '▶️ संगीत चालू करें'}
+            </button>
+            <button type="button" class="btn" style="padding:6px 10px;font-size:12px;" onclick="cycleReelsMusicTrack(-1, false)">⏮️ पिछली</button>
+            <button type="button" class="btn btn-amber" style="padding:6px 10px;font-size:12px;" onclick="cycleReelsMusicTrack(1, false)">⏭️ अगली धुन</button>
+            <button type="button" class="btn ${sp.musicAutoSwitch ? 'btn-primary' : ''}" style="padding:6px 10px;font-size:11.5px;" onclick="toggleMusicAutoSwitch()">
+              ${sp.musicAutoSwitch ? '🔀 ऑटो-बदलाव ON' : '🔁 एक ही धुन'}
+            </button>
+          </div>
+        </div>
+
+        <div style="font-size:12.5px;font-weight:800;color:#7dd3fc;margin-top:12px;">🎶 उपलब्ध प्रेरक धुनें (${_musicEngine.tracks.length} ट्रैक):</div>
+        <div class="fsr-sheet-list">
+          ${_musicEngine.tracks.map((tr, idx) => `
+            <button type="button" class="fsr-chap-row ${idx === sp.musicTrackIdx ? 'cur' : ''}" onclick="selectReelsMusicTrack(${idx})">
+              <span>${tr.type === 'mp3' ? '🎧' : '🎹'} ${esc(tr.name)}</span>
+              <span class="badge ${idx === sp.musicTrackIdx ? 'badge-amber' : ''}">${idx === sp.musicTrackIdx ? '▶️ चालू' : esc(tr.mood)}</span>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+    `;
+    ms.classList.add("open");
+  };
+
+  window.closeFsrMusicMixer = function () {
+    const ms = document.getElementById("fsrMusicSheet");
+    if (ms) ms.classList.remove("open");
+  };
+
+  window.setReelsMusicVolume = function (val) {
+    const sp = ensureSparkState();
+    const num = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+    sp.musicVol = num;
+    sp.reelsMusicOn = (num > 0);
+    if (typeof saveState === "function") saveState();
+    const lbl = document.getElementById("fsrVolPctTxt");
+    if (lbl) lbl.textContent = num + "%";
+    if (num === 0) {
+      stopReelsMusic();
+    } else if (!_musicEngine.running && _fsr.open) {
+      startReelsMusic();
+    }
+    if (_fsr.open) renderFullScreenReel("none");
+  };
+
+  window.toggleFsrMusicFromMixer = function () {
+    const sp = ensureSparkState();
+    sp.reelsMusicOn = !sp.reelsMusicOn;
+    if (sp.reelsMusicOn && sp.musicVol <= 0) sp.musicVol = 70;
+    if (typeof saveState === "function") saveState();
+    if (sp.reelsMusicOn) startReelsMusic();
+    else stopReelsMusic();
+    openFsrMusicMixer();
+    if (_fsr.open) renderFullScreenReel("none");
+  };
+
+  window.toggleMusicAutoSwitch = function () {
+    const sp = ensureSparkState();
+    sp.musicAutoSwitch = !sp.musicAutoSwitch;
+    if (typeof saveState === "function") saveState();
+    openFsrMusicMixer();
+  };
+
+  window.selectReelsMusicTrack = function (idx) {
+    const sp = ensureSparkState();
+    sp.musicTrackIdx = idx;
+    sp.reelsMusicOn = true;
+    if (sp.musicVol <= 0) sp.musicVol = 70;
+    if (typeof saveState === "function") saveState();
+    startReelsMusic();
+    showSparkToast("🎵 " + getActiveTrack().name);
+    openFsrMusicMixer();
+    if (_fsr.open) renderFullScreenReel("none");
+  };
+
+  window.cycleReelsMusicTrack = function (dir, silent) {
+    const sp = ensureSparkState();
+    const len = _musicEngine.tracks.length || 1;
+    sp.musicTrackIdx = ((sp.musicTrackIdx + (dir || 1)) % len + len) % len;
+    sp.reelsMusicOn = true;
+    if (sp.musicVol <= 0) sp.musicVol = 70;
+    if (typeof saveState === "function") saveState();
+    startReelsMusic();
+    if (!silent) showSparkToast("🎵 " + getActiveTrack().name);
+    const ms = document.getElementById("fsrMusicSheet");
+    if (ms && ms.classList.contains("open")) openFsrMusicMixer();
+    if (_fsr.open) renderFullScreenReel("none");
+  };
+
+  // --- Chapter Picker Bottom Sheet ---
   window.openFsrChapterPicker = function () {
     if (_fsr.savedMode) return;
     const sh = document.getElementById("fsrChapSheet");
@@ -788,20 +1141,12 @@
     if (sh) sh.classList.remove("open");
   };
 
-  window.switchFsrBook = function (newBookId) {
-    closeFsrChapterPicker();
-    window.launchFullScreenBookReels(newBookId, 0);
-  };
-
-  window.jumpFsrChapter = function (idx) {
-    closeFsrChapterPicker();
-    loadChapterIntoFsReels(idx, 0);
-  };
+  window.switchFsrBook = function (newBookId) { closeFsrChapterPicker(); window.launchFullScreenBookReels(newBookId, 0); };
+  window.jumpFsrChapter = function (idx) { closeFsrChapterPicker(); loadChapterIntoFsReels(idx, 0); };
 
   window.pickFsReelOption = function (optIdx) {
     const card = _fsr.cards[_fsr.cardIdx];
-    if (!card || card.isCelebration) return;
-    if (_fsr.answeredMap[_fsr.cardIdx]) return; // Already answered
+    if (!card || card.isCelebration || _fsr.answeredMap[_fsr.cardIdx]) return;
 
     const isCorrect = (optIdx === card.ansIdx);
     _fsr.answeredMap[_fsr.cardIdx] = { pickedIdx: optIdx, isCorrect: isCorrect };
@@ -812,13 +1157,9 @@
     } else {
       awardSparkActivity(4, "reel");
       playSparkTone("wrong");
-      // Save wrong question to Weak Pool for gentle later revision
       const sp = ensureSparkState();
       if (!card.isBig && card.opts && card.opts.length === 4 && !sp.weakPool.some(w => w.id === card.uid)) {
-        sp.weakPool.unshift({
-          id: card.uid, subLabel: _fsr.bookName,
-          q: card.q, opts: card.opts.slice(), ans: card.ansIdx, exp: card.explain
-        });
+        sp.weakPool.unshift({ id: card.uid, subLabel: _fsr.bookName, q: card.q, opts: card.opts.slice(), ans: card.ansIdx, exp: card.explain });
         if (sp.weakPool.length > 30) sp.weakPool.pop();
         if (typeof saveState === "function") saveState();
       }
@@ -832,7 +1173,7 @@
     const card = _fsr.cards[_fsr.cardIdx];
     if (!card) return;
 
-    // ANSWER-FIRST RULE: Must answer (right or wrong) before swiping UP to next reel!
+    // Answer-first rule (right or wrong both unlock swipe-up!)
     if (dir > 0 && !card.isCelebration && !_fsr.answeredMap[_fsr.cardIdx]) {
       const slide = document.getElementById("fsrSlideBody");
       if (slide) {
@@ -844,18 +1185,26 @@
       return;
     }
 
+    // Auto-switch motivational track smoothly every 4 reels if enabled
+    const sp = ensureSparkState();
+    if (dir > 0 && sp.reelsMusicOn && sp.musicAutoSwitch && _musicEngine.tracks.length > 1) {
+      _musicEngine.reelsSinceSwitch += 1;
+      if (_musicEngine.reelsSinceSwitch >= 4) {
+        _musicEngine.reelsSinceSwitch = 0;
+        window.cycleReelsMusicTrack(1, true);
+      }
+    }
+
     if (dir > 0) {
       if (_fsr.cardIdx + 1 < _fsr.cards.length) {
         _fsr.cardIdx += 1;
         renderFullScreenReel("up");
         scheduleReelAutoSpeak(false, false);
       } else if (!_fsr.savedMode) {
-        // Move smoothly from Chapter N to Chapter N+1!
         if (_fsr.chapIdx + 1 < _fsr.chapters.length) {
           loadChapterIntoFsReels(_fsr.chapIdx + 1, 0);
           showSparkToast("🚀 अध्याय " + (_fsr.chapIdx + 1) + " शुरू हो गया!");
         } else {
-          // Entire book finished -> cycle back to Chapter 1 with celebration!
           showSparkToast("🏆 बधाई! पूरी किताब के सभी अध्याय पूर्ण हुए!");
           loadChapterIntoFsReels(0, 0);
         }
@@ -877,20 +1226,45 @@
     }
   }
 
+  // Smooth Finger-Following Vertical Drag + Swipe-Up Gesture
   window.onFsrTouchStart = function (ev) {
     if (ev && ev.touches && ev.touches.length === 1) {
       _fsr.touchStartY = ev.touches[0].clientY;
       _fsr.touchStartX = ev.touches[0].clientX;
+      _fsr.touchDragging = true;
     }
   };
 
+  window.onFsrTouchMove = function (ev) {
+    if (!_fsr.touchDragging || !ev || !ev.touches || ev.touches.length !== 1) return;
+    const slide = document.getElementById("fsrSlideBody");
+    if (!slide) return;
+    const dy = ev.touches[0].clientY - _fsr.touchStartY;
+    const dx = Math.abs(ev.touches[0].clientX - _fsr.touchStartX);
+    if (Math.abs(dy) < 12 || Math.abs(dy) < dx) return;
+    // Allow internal scroll if content overflows
+    if (slide.scrollHeight > slide.clientHeight + 20) {
+      const atBottom = (slide.scrollTop + slide.clientHeight >= slide.scrollHeight - 16);
+      const atTop = (slide.scrollTop <= 16);
+      if (dy < 0 && !atBottom) return;
+      if (dy > 0 && !atTop) return;
+    }
+    slide.classList.add("dragging");
+    const clamped = Math.max(-95, Math.min(95, dy * 0.42));
+    slide.style.transform = "translate3d(0," + clamped.toFixed(1) + "px,0)";
+  };
+
   window.onFsrTouchEnd = function (ev) {
+    _fsr.touchDragging = false;
+    const slide = document.getElementById("fsrSlideBody");
+    if (slide) {
+      slide.classList.remove("dragging");
+      slide.style.transform = "";
+    }
     if (!ev || !ev.changedTouches || !ev.changedTouches.length) return;
     const dy = _fsr.touchStartY - ev.changedTouches[0].clientY;
     const dx = Math.abs(_fsr.touchStartX - ev.changedTouches[0].clientX);
-    if (Math.abs(dy) < 52 || Math.abs(dy) < dx * 1.2) return;
-    const slide = document.getElementById("fsrSlideBody");
-    // Don't hijack internal scroll if card is scrolled mid-way on small screen
+    if (Math.abs(dy) < 52 || Math.abs(dy) < dx * 1.15) return;
     if (slide && slide.scrollHeight > slide.clientHeight + 24) {
       const atBottom = (slide.scrollTop + slide.clientHeight >= slide.scrollHeight - 18);
       const atTop = (slide.scrollTop <= 18);
@@ -921,6 +1295,7 @@
       sp.likedReels[card.uid] = true;
       sp.xp = (sp.xp || 0) + 3;
       playSparkTone("good");
+      triggerHeartBurstAnimation();
       showSparkToast("❤️ बढ़िया! अच्छे से समझ आया (+3 XP)");
     }
     if (typeof saveState === "function") saveState();
@@ -958,36 +1333,40 @@
     renderFullScreenReel("none");
   };
 
-  window.toggleFsrMusic = function () {
-    const sp = ensureSparkState();
-    sp.reelsMusicOn = !sp.reelsMusicOn;
-    if (typeof saveState === "function") saveState();
-    if (sp.reelsMusicOn) {
-      startCinematicMusic();
-      showSparkToast("🎵 प्रेरक बैकग्राउंड संगीत चालू");
-    } else {
-      stopCinematicMusic();
-      showSparkToast("🔇 बैकग्राउंड संगीत बंद");
-    }
-    renderFullScreenReel("none");
-  };
+  function getReelStudentMeta() {
+    const p = (state && state.profile) ? state.profile : {};
+    const name = (p.name && p.name.trim()) ? p.name.trim() : "विद्यार्थी";
+    const avatar = (typeof getUserAvatarSrc === "function") ? getUserAvatarSrc() : (p.photo || "./dsm_seal.png");
+    const hasCustomPhoto = !!(p.photo && p.photo.length > 20);
+    return { name, avatar, hasCustomPhoto };
+  }
 
   function renderFullScreenReel(animDir) {
     const ov = document.getElementById("fsReelsOverlay");
     if (!ov) return;
     const sp = ensureSparkState();
+    const lv = getLevelInfo(sp.xp || 0);
+    const stu = getReelStudentMeta();
+    const activeTr = getActiveTrack();
     const card = _fsr.cards[_fsr.cardIdx];
     if (!card) return;
 
     const grad = REEL_GRADIENTS[(_fsr.chapIdx * 3 + _fsr.cardIdx) % REEL_GRADIENTS.length];
     const chObj = _fsr.chapters[_fsr.chapIdx] || { chapNo: 1, shortTitle: "" };
-    const totalPlayable = Math.max(1, _fsr.chapTotal);
-    const pct = card.isCelebration ? 100 : Math.min(100, Math.round(((_fsr.cardIdx + (_fsr.answeredMap[_fsr.cardIdx] ? 1 : 0)) / totalPlayable) * 100));
-
     const ansState = _fsr.answeredMap[_fsr.cardIdx] || null;
     const isLiked = !!sp.likedReels[card.uid];
     const isSaved = sp.savedReels.some(x => x.uid === card.uid);
+    const musicActive = !!(sp.reelsMusicOn && Number(sp.musicVol) > 0);
     const optTags = ["अ", "ब", "स", "द"];
+
+    // Story-style segmented progress (cap at 12 visible segments for clean mobile look)
+    const totalCards = Math.max(1, _fsr.cards.length);
+    const segCount = Math.min(12, totalCards);
+    const activeSeg = Math.min(segCount - 1, Math.floor((_fsr.cardIdx / totalCards) * segCount));
+    let segsHtml = "";
+    for (let s = 0; s < segCount; s++) {
+      segsHtml += `<div class="fsr-seg ${s < activeSeg ? 'done' : (s === activeSeg ? 'cur' : '')}"></div>`;
+    }
 
     let bodyHTML = "";
     if (card.isCelebration) {
@@ -995,22 +1374,25 @@
       const hasNext = (_fsr.chapIdx + 1 < _fsr.chapters.length);
       const nextCh = hasNext ? _fsr.chapters[_fsr.chapIdx + 1] : null;
       bodyHTML = `
-        <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:10px 4px;">
-          <div style="font-size:56px;line-height:1;">🎉🏆🔥</div>
-          <span class="badge badge-green" style="margin-top:12px;">अध्याय ${card.chapNo} पूरा हुआ!</span>
-          <h2 style="font-size:22px;font-weight:900;color:#fde047;margin-top:10px;line-height:1.4;">${esc(card.chapTitle)}</h2>
-          <div style="margin-top:14px;padding:14px 18px;border-radius:16px;background:rgba(5,10,24,0.72);border:1.5px solid rgba(52,211,153,0.6);width:100%;">
+        <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px 4px;">
+          <div style="position:relative;margin-bottom:10px;" onclick="triggerFsrProfilePhotoPick()">
+            <img src="${stu.avatar}" alt="${esc(stu.name)}" style="width:82px;height:82px;border-radius:50%;object-fit:cover;border:3px solid #fbbf24;box-shadow:0 0 24px rgba(251,191,36,0.55);background:#081226;">
+          </div>
+          <div style="font-size:18px;font-weight:900;color:#ffffff;">🌟 शानदार, ${esc(stu.name)}!</div>
+          <span class="badge badge-green" style="margin-top:6px;">अध्याय ${card.chapNo} पूरा हुआ • ${lv.cur.icon} ${esc(lv.cur.name)}</span>
+          <h2 style="font-size:20px;font-weight:900;color:#fde047;margin-top:10px;line-height:1.4;">${esc(card.chapTitle)}</h2>
+          <div class="fsr-glass-card" style="width:100%;margin-top:12px;">
             <div style="font-size:26px;font-weight:900;color:#6ee7b7;">${_fsr.chapCorrect} / ${_fsr.chapTotal} सही (${acc}%)</div>
             <div style="font-size:13px;color:#e2e8f0;margin-top:6px;">🔥 वर्तमान स्ट्रीक: <strong>${sp.streak || 0} दिन</strong> • कुल XP: <strong>${sp.xp || 0}</strong></div>
           </div>
-          <div class="fsr-swipe-cue" style="width:100%;margin-top:22px;">
+          <div class="fsr-swipe-cue" style="width:100%;margin-top:18px;">
             ${hasNext ? ("⬆️ अध्याय " + nextCh.chapNo + " (" + esc(nextCh.shortTitle) + ") के लिए ऊपर स्वाइप करें") : "⬆️ पूरी किताब पूर्ण! अध्याय 1 से दोबारा अभ्यास के लिए ऊपर स्वाइप करें"}
           </div>
         </div>
       `;
     } else {
       bodyHTML = `
-        <div>
+        <div class="fsr-glass-card">
           <div class="fsr-meta-tags">
             <span class="badge badge-amber">${esc(card.kind)} • ${card.marks} अंक</span>
             <span class="badge">प्रश्न ${_fsr.cardIdx + 1} / ${_fsr.chapTotal}</span>
@@ -1035,24 +1417,47 @@
           ${ansState ? `
             <div class="fsr-explain">
               <div style="font-weight:900;font-size:14px;color:${ansState.isCorrect ? '#6ee7b7' : '#fca5a5'};margin-bottom:5px;">
-                ${ansState.isCorrect ? '✅ बिल्कुल सही! (+10 XP)' : '💡 सही उत्तर समझें (+4 XP): ' + esc(card.ansText)}
+                ${ansState.isCorrect ? '✅ बिल्कुल सही, ' + esc(stu.name) + '! (+10 XP)' : '💡 सही उत्तर समझें (+4 XP): ' + esc(card.ansText)}
               </div>
               <div><strong>📖 क्यों सही है:</strong> ${esc(card.explain)}</div>
             </div>
           ` : ""}
         </div>
 
-        <div>
+        <div class="fsr-bottom-area">
           ${ansState
             ? `<div class="fsr-swipe-cue">⬆️ अगले प्रश्न के लिए ऊपर स्वाइप करें</div>`
             : `<div class="fsr-lock-cue">👇 सही या गलत — पहले एक विकल्प चुनें, फिर ऊपर स्वाइप करें</div>`
           }
+
+          <!-- Student Profile Photo + Name + Live Music Ticker (Instagram Reel Creator Strip!) -->
+          <div class="fsr-creator-row">
+            <div class="fsr-creator-av-wrap" onclick="triggerFsrProfilePhotoPick()" title="अपनी फ़ोटो लगाएँ या बदलें">
+              <img src="${stu.avatar}" alt="${esc(stu.name)}" class="fsr-creator-av">
+              <span class="fsr-av-cam">📷</span>
+            </div>
+            <div class="fsr-creator-meta">
+              <div class="fsr-creator-name">
+                <span>${esc(stu.name)}</span>
+                <span style="font-size:10.5px;padding:2px 7px;border-radius:999px;background:rgba(251,191,36,0.22);color:#fde68a;border:1px solid rgba(251,191,36,0.45);">${lv.cur.icon} ${esc(lv.cur.name)}</span>
+              </div>
+              <div class="fsr-music-ticker" onclick="openFsrMusicMixer()">
+                <span class="fsr-eq ${musicActive ? '' : 'paused'}"><span></span><span></span><span></span></span>
+                <span>${musicActive ? ('🎵 ' + esc(activeTr.name) + ' • ' + Math.round(sp.musicVol) + '%') : '🔇 संगीत बंद है — चालू करने को टैप करें'}</span>
+              </div>
+            </div>
+          </div>
         </div>
       `;
     }
 
     ov.style.background = grad;
     ov.innerHTML = `
+      <div class="fsr-orb one"></div>
+      <div class="fsr-orb two"></div>
+
+      <div class="fsr-seg-bar">${segsHtml}</div>
+
       <div class="fsr-top-bar">
         <button type="button" class="fsr-close-btn" onclick="closeFullScreenReels()" title="बंद करें">✕</button>
         <button type="button" class="fsr-chap-pill" onclick="openFsrChapterPicker()">
@@ -1060,9 +1465,8 @@
         </button>
         <span class="sp-pill fire" style="padding:5px 9px;font-size:11.5px;">🔥 ${sp.streak || 0}</span>
       </div>
-      <div class="fsr-prog-line"><div class="fsr-prog-fill" style="width:${pct}%"></div></div>
 
-      <div class="fsr-stage" ontouchstart="onFsrTouchStart(event)" ontouchend="onFsrTouchEnd(event)" onwheel="onFsrWheel(event)">
+      <div class="fsr-stage" ontouchstart="onFsrTouchStart(event)" ontouchmove="onFsrTouchMove(event)" ontouchend="onFsrTouchEnd(event)" onwheel="onFsrWheel(event)">
         <div id="fsrSlideBody" class="fsr-slide ${animDir === 'up' ? 'anim-up' : (animDir === 'down' ? 'anim-down' : '')}">
           ${bodyHTML}
         </div>
@@ -1081,9 +1485,9 @@
               <div class="fsr-rail-ico">${sp.reelsVoiceOn ? '🔊' : '🔇'}</div>
               <span class="fsr-rail-lbl">${sp.reelsVoiceOn ? 'आवाज़ ON' : 'आवाज़ OFF'}</span>
             </button>
-            <button type="button" class="fsr-rail-btn ${sp.reelsMusicOn ? 'active-on' : ''}" onclick="toggleFsrMusic()">
-              <div class="fsr-rail-ico">${sp.reelsMusicOn ? '🎵' : '🔕'}</div>
-              <span class="fsr-rail-lbl">${sp.reelsMusicOn ? 'संगीत ON' : 'संगीत OFF'}</span>
+            <button type="button" class="fsr-rail-btn" onclick="openFsrMusicMixer()" title="म्यूज़िक मिक्सर व आवाज़ स्लाइडर">
+              <div class="fsr-vinyl ${musicActive ? '' : 'paused'}">🎵</div>
+              <span class="fsr-rail-lbl">${musicActive ? (Math.round(sp.musicVol) + '% मिक्सर') : 'संगीत OFF'}</span>
             </button>
           </div>
         ` : ""}
@@ -1098,7 +1502,6 @@
     }
   }
 
-  // Keyboard Up/Down support for PC / Landscape mode
   if (!window._aasheneeFsrKeyBound) {
     window._aasheneeFsrKeyBound = true;
     window.addEventListener("keydown", (e) => {
@@ -1110,7 +1513,7 @@
   }
 
   // =========================================================================
-  // 6. 60-SECOND RAPID FIRE, WEAK FIXER, WEEKLY CARD & TIMER GUIDE (INTACT!)
+  // 6. 60-SECOND RAPID FIRE, WEAK FIXER, WEEKLY CARD & TIMER GUIDE
   // =========================================================================
   let _cachedRapidPool = null;
   function buildAllRapidQuestions() {
@@ -1153,16 +1556,14 @@
     return a;
   }
 
-  let sparkTab = "reels"; // "reels" | "rapid" | "weak" | "weekly" | "timer"
+  let sparkTab = "reels";
   let rfState = null;
   let rfTimerId = null;
   let weakFixCur = null;
   let weakFixAnswered = false;
   let weakFixPicked = -1;
 
-  function clearRapidTimer() {
-    if (rfTimerId) { clearInterval(rfTimerId); rfTimerId = null; }
-  }
+  function clearRapidTimer() { if (rfTimerId) { clearInterval(rfTimerId); rfTimerId = null; } }
 
   window.openStudySparkTab = function (tabName) {
     clearRapidTimer();
@@ -1210,10 +1611,7 @@
     rfState.endReason = reason || "खेल पूर्ण!";
     const sp = ensureSparkState();
     sp.rapidGamesPlayed = (sp.rapidGamesPlayed || 0) + 1;
-    if (rfState.score > (sp.rapidBestScore || 0)) {
-      sp.rapidBestScore = rfState.score;
-      rfState.isNewRecord = true;
-    }
+    if (rfState.score > (sp.rapidBestScore || 0)) { sp.rapidBestScore = rfState.score; rfState.isNewRecord = true; }
     const earnedXp = Math.max(15, Math.min(80, Math.round(rfState.score / 2) + 15));
     rfState.earnedXp = earnedXp;
     awardSparkActivity(earnedXp, "rapid");
@@ -1301,8 +1699,7 @@
         weekXp += (rec.xp || 0);
       }
     }
-    const likedCnt = Object.keys(sp.likedReels || {}).length;
-    return { activeDays, weekReels, weekRapid, weekXp, likedCnt };
+    return { activeDays, weekReels, weekRapid, weekXp, likedCnt: Object.keys(sp.likedReels || {}).length };
   }
 
   window.exportWeeklySparkCardHD = async function (doShare) {
@@ -1357,12 +1754,10 @@
       ctx.restore();
     }
 
-    ctx.fillStyle = "#ffffff"; ctx.font = "900 38px sans-serif";
-    ctx.fillText(stu.name, W / 2, 474);
+    ctx.fillStyle = "#ffffff"; ctx.font = "900 38px sans-serif"; ctx.fillText(stu.name, W / 2, 474);
     ctx.fillStyle = "#fcd34d"; ctx.font = "bold 24px sans-serif";
     ctx.fillText(lv.cur.icon + " " + lv.cur.name + " (" + lv.cur.badge + ")  •  कुल XP: " + (sp.xp || 0), W / 2, 516);
-    ctx.fillStyle = "#cbd5e1"; ctx.font = "bold 19px sans-serif";
-    ctx.fillText(stu.school, W / 2, 550);
+    ctx.fillStyle = "#cbd5e1"; ctx.font = "bold 19px sans-serif"; ctx.fillText(stu.school, W / 2, 550);
 
     const stats = [
       ["🔥 वर्तमान पढ़ाई स्ट्रीक", (sp.streak || 0) + " दिन", "सर्वश्रेष्ठ: " + (sp.bestStreak || 0) + " दिन • 🛡️ " + (sp.shields || 0), "#f97316"],
@@ -1398,7 +1793,7 @@
     }
   };
 
-  // 7. Home Dashboard Compact Widget (1-tap direct Full-Screen Reels Launch + 3 Daily Goals)
+  // 7. Home Dashboard Compact Widget
   function renderHomeSparkWidget() {
     const sp = ensureSparkState();
     const lv = getLevelInfo(sp.xp || 0);
@@ -1452,10 +1847,11 @@
     `;
   }
 
-  // 8. Study Spark Hub View (Book Picker for Full-Screen Reels + Rapid Fire + Weak + Weekly + Timer)
+  // 8. Study Spark Hub View
   function viewStudySparkHub() {
     const sp = ensureSparkState();
     const lv = getLevelInfo(sp.xp || 0);
+    const stu = getReelStudentMeta();
     const nextXpPct = lv.next
       ? Math.min(100, Math.round(((sp.xp - lv.cur.minXp) / (lv.next.minXp - lv.cur.minXp)) * 100))
       : 100;
@@ -1464,11 +1860,17 @@
 
     if (sparkTab === "reels") {
       tabBody = `
-        <div class="card mb-12" style="border:1.5px solid rgba(251,191,36,0.55);background:linear-gradient(135deg,#181036,#0c1d3d);">
-          <div style="font-size:15px;font-weight:900;color:#fde047;">🎬 किताब चुनें — फुल-स्क्रीन स्वाइप-अप स्टडी रील्स तुरंत शुरू होंगी!</div>
-          <p style="font-size:12.8px;color:#cbd5e1;margin-top:5px;line-height:1.55;">
-            अध्याय 1 से अंतिम अध्याय तक पूरे पाठ के घुमा-फिरा कर प्रश्न (सही विकल्प, खाली स्थान, सत्य/असत्य, सही जोड़ी, एक वाक्य व 2–4 अंक प्रश्न) अपने-आप बोलकर पूछे जाएँगे, साथ में हल्का प्रेरक बैकग्राउंड संगीत चलेगा। उत्तर चुनने के बाद ऊपर स्वाइप करके अगली रील पर जाएँ।
-          </p>
+        <div class="card mb-12" style="border:1.5px solid rgba(251,191,36,0.6);background:linear-gradient(135deg,#181036,#0c1d3d);">
+          <div class="flex-between" style="gap:10px;flex-wrap:wrap;">
+            <div class="flex-row" style="gap:10px;">
+              <img src="${stu.avatar}" alt="${esc(stu.name)}" onclick="triggerFsrProfilePhotoPick()" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2.5px solid #fbbf24;cursor:pointer;background:#081226;">
+              <div>
+                <div style="font-size:15px;font-weight:900;color:#fde047;">🎬 ${esc(stu.name)} का प्रोफ़ेशनल रील्स स्टूडियो</div>
+                <div style="font-size:12px;color:#cbd5e1;margin-top:2px;">हर रील पर आपकी फ़ोटो व नाम, 0–100% म्यूज़िक मिक्सर और अध्याय 1 से अंत तक ऑटो-वॉइस बोर्ड प्रश्न!</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" style="padding:6px 11px;font-size:12px;" onclick="triggerFsrProfilePhotoPick()">📷 फ़ोटो लगाएँ/बदलें</button>
+          </div>
         </div>
 
         <div class="grid-cards">
@@ -1483,7 +1885,7 @@
                 </div>
                 <div class="card-title">${esc(b.name)}</div>
                 <div class="card-desc">${esc(b.sub)}</div>
-                <div style="margin-top:10px;font-size:12.5px;color:#6ee7b7;font-weight:800;">▶️ फुल-स्क्रीन रील्स + ऑटो-आवाज़ शुरू करें</div>
+                <div style="margin-top:10px;font-size:12.5px;color:#6ee7b7;font-weight:800;">▶️ प्रो रील्स + म्यूज़िक मिक्सर शुरू करें</div>
               </button>
             `;
           }).join("")}
@@ -1630,9 +2032,9 @@
       <div class="hero-banner" style="border-color:rgba(251,191,36,0.65);background:linear-gradient(135deg,#1f113d,#0c1e3e,#261604);">
         <div class="flex-between">
           <div>
-            <span class="badge badge-amber">🎬 फुल-स्क्रीन स्वाइप-अप रील्स • ऑटो-वॉइस • प्रेरक संगीत</span>
-            <h1 style="margin-top:6px;">🎬 स्टडी रील्स, स्ट्रीक व 60-सेकंड खेल</h1>
-            <p>अपनी किताब चुनें—अध्याय 1 से अंतिम अध्याय तक बोर्ड पैटर्न के सभी सवाल ऑटो-आवाज़ और मधुर प्रेरक संगीत के साथ फुल-स्क्रीन रील्स में समझें।</p>
+            <span class="badge badge-amber">🎬 प्रो रील्स स्टूडियो • आपकी फ़ोटो • 0–100% म्यूज़िक मिक्सर</span>
+            <h1 style="margin-top:6px;">🎬 फुल-स्क्रीन स्टडी रील्स, स्ट्रीक व खेल</h1>
+            <p>प्रोफ़ेशनल ग्लास-लुक रील्स में हर कार्ड पर विद्यार्थी की फ़ोटो व नाम, अध्याय 1 से अंत तक ऑटो-वॉइस बोर्ड प्रश्न और मल्टी-ट्रैक प्रेरक संगीत।</p>
           </div>
         </div>
         <div class="flex-row mt-12" style="gap:8px;flex-wrap:wrap;">
@@ -1650,7 +2052,7 @@
       </div>
 
       <div class="tabs">
-        <button type="button" class="tab-btn ${sparkTab==='reels'?'active':''}" onclick="setStudySparkTab('reels')">🎬 फुल-स्क्रीन रील्स</button>
+        <button type="button" class="tab-btn ${sparkTab==='reels'?'active':''}" onclick="setStudySparkTab('reels')">🎬 प्रो रील्स</button>
         <button type="button" class="tab-btn ${sparkTab==='rapid'?'active':''}" onclick="setStudySparkTab('rapid')">⚡ 60s रैपिड खेल</button>
         <button type="button" class="tab-btn ${sparkTab==='weak'?'active':''}" onclick="setStudySparkTab('weak')">🛠️ प्रश्न सुधार (${sp.weakPool.length})</button>
         <button type="button" class="tab-btn ${sparkTab==='weekly'?'active':''}" onclick="setStudySparkTab('weekly')">🏆 साप्ताहिक कार्ड</button>

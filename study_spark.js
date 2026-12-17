@@ -1,169 +1,226 @@
-/* ================= AASHENEE v4.6: STUDY SPARK ENGINE (STUDY REELS + STREAK + 60s RAPID FIRE + 3 DAILY GOALS + WEEKLY CARD) ================= */
+/* ================= AASHENEE v4.7: FULL-SCREEN AUTO-VOICE STUDY REELS + CINEMATIC MUSIC + STREAK + 60s RAPID FIRE ================= */
 (function () {
-  // 1. Register Sidebar Menu Item cleanly (right after Home!)
+  // 1. Register Sidebar Menu Item cleanly (right after Home)
   if (typeof MENU_ITEMS !== "undefined" && Array.isArray(MENU_ITEMS)) {
     if (!MENU_ITEMS.some(m => m.id === "study_spark")) {
       MENU_ITEMS.splice(1, 0, {
         id: "study_spark",
-        icon: "🔥",
-        label: "स्टडी रील्स, स्ट्रीक व 60-सेकंड खेल"
+        icon: "🎬",
+        label: "फुल-स्क्रीन स्टडी रील्स, स्ट्रीक व खेल"
       });
+    } else {
+      const it = MENU_ITEMS.find(m => m.id === "study_spark");
+      if (it) { it.icon = "🎬"; it.label = "फुल-स्क्रीन स्टडी रील्स, स्ट्रीक व खेल"; }
     }
   }
 
-  // 2. Inject lightweight scoped CSS for Reels, Streak Bar, Rapid Fire & Weekly Card
-  if (!document.getElementById("studySparkStyles")) {
-    const st = document.createElement("style");
-    st.id = "studySparkStyles";
-    st.textContent = `
-      .sp-home-box {
-        background: linear-gradient(135deg, #1b1033 0%, #0d1d3d 55%, #1c1406 100%);
-        border: 2px solid rgba(251, 191, 36, 0.72);
-        border-radius: 16px;
-        padding: 14px;
-        margin-bottom: 14px;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      }
-      .sp-streak-strip {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        align-items: center;
-        justify-content: space-between;
-        padding-bottom: 10px;
-        border-bottom: 1px dashed rgba(251, 191, 36, 0.35);
-        margin-bottom: 10px;
-      }
-      .sp-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 4px 10px;
-        border-radius: 999px;
-        font-size: 12px;
-        font-weight: 800;
-        background: rgba(15, 23, 42, 0.85);
-        border: 1px solid rgba(56, 189, 248, 0.45);
-        color: #fff;
-      }
-      .sp-pill.fire {
-        background: linear-gradient(135deg, #ea580c, #f59e0b);
-        border-color: #fde047;
-        color: #1c0f00;
-      }
-      .sp-pill.lvl {
-        background: rgba(124, 58, 237, 0.28);
-        border-color: #a78bfa;
-        color: #ede9fe;
-      }
-      .sp-tasks-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-        gap: 8px;
-      }
-      .sp-task-btn {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        width: 100%;
-        text-align: left;
-        padding: 10px 11px;
-        border-radius: 12px;
-        border: 1.5px solid rgba(56, 189, 248, 0.38);
-        background: rgba(8, 17, 36, 0.88);
-        color: #f8fafc;
-        cursor: pointer;
-        font-family: inherit;
-        transition: transform 0.12s ease, border-color 0.15s ease;
-      }
-      .sp-task-btn:active { transform: scale(0.98); }
-      .sp-task-btn.done {
-        border-color: #10b981;
-        background: rgba(6, 78, 59, 0.35);
-      }
-      .sp-reel-shell {
-        position: relative;
-        border-radius: 20px;
-        min-height: 410px;
-        padding: 18px 16px 16px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        color: #ffffff;
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-        border: 2px solid rgba(255, 255, 255, 0.18);
-        touch-action: pan-x;
-        user-select: none;
-        overflow: hidden;
-      }
-      .sp-reel-card-body {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        padding: 12px 4px;
-      }
-      .sp-reel-ans-box {
-        margin-top: 12px;
-        padding: 12px 14px;
-        border-radius: 14px;
-        background: rgba(5, 10, 24, 0.68);
-        border: 1.5px solid rgba(251, 191, 36, 0.55);
-        font-size: 14.8px;
-        line-height: 1.65;
-        color: #fef3c7;
-      }
-      .sp-reel-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        justify-content: space-between;
-        align-items: center;
-        padding-top: 12px;
-        border-top: 1px solid rgba(255, 255, 255, 0.18);
-      }
-      .sp-rf-hud {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        align-items: center;
-        justify-content: space-between;
-        background: linear-gradient(135deg, #170d2e, #0d1d3d);
-        border: 1.5px solid rgba(245, 158, 11, 0.6);
-        border-radius: 14px;
-        padding: 10px 14px;
-        margin-bottom: 12px;
-      }
-      .sp-rf-timer {
-        font-size: 24px;
-        font-weight: 900;
-        font-family: monospace;
-        color: #fde047;
-      }
-      .sp-rf-timer.urgent { color: #f87171; }
-      .sp-toast {
-        position: fixed;
-        bottom: 74px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 9999;
-        background: linear-gradient(135deg, #065f46, #047857);
-        color: #ffffff;
-        border: 2px solid #6ee7b7;
-        border-radius: 14px;
-        padding: 10px 16px;
-        font-size: 13.5px;
-        font-weight: 800;
-        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-        max-width: 92vw;
-        text-align: center;
-      }
-    `;
-    document.head.appendChild(st);
-  }
+  // 2. Inject Scoped Professional Full-Screen Reels & Spark CSS
+  const oldStyle = document.getElementById("studySparkStyles");
+  if (oldStyle) oldStyle.remove();
+  const st = document.createElement("style");
+  st.id = "studySparkStyles";
+  st.textContent = `
+    .sp-home-box {
+      background: linear-gradient(135deg, #1b1033 0%, #0d1d3d 55%, #1c1406 100%);
+      border: 2px solid rgba(251, 191, 36, 0.72);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .sp-streak-strip {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      align-items: center; justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed rgba(251, 191, 36, 0.35);
+      margin-bottom: 10px;
+    }
+    .sp-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 800;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #fff;
+    }
+    .sp-pill.fire { background: linear-gradient(135deg, #ea580c, #f59e0b); border-color: #fde047; color: #1c0f00; }
+    .sp-pill.lvl { background: rgba(124, 58, 237, 0.28); border-color: #a78bfa; color: #ede9fe; }
+    .sp-tasks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 8px; }
+    .sp-task-btn {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      width: 100%; text-align: left; padding: 10px 11px; border-radius: 12px;
+      border: 1.5px solid rgba(56, 189, 248, 0.38); background: rgba(8, 17, 36, 0.88);
+      color: #f8fafc; cursor: pointer; font-family: inherit;
+    }
+    .sp-task-btn.done { border-color: #10b981; background: rgba(6, 78, 59, 0.35); }
+    .sp-rf-hud {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      background: linear-gradient(135deg, #170d2e, #0d1d3d);
+      border: 1.5px solid rgba(245, 158, 11, 0.6); border-radius: 14px;
+      padding: 10px 14px; margin-bottom: 12px;
+    }
+    .sp-rf-timer { font-size: 24px; font-weight: 900; font-family: monospace; color: #fde047; }
+    .sp-rf-timer.urgent { color: #f87171; }
+    .sp-toast {
+      position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+      z-index: 10050; background: linear-gradient(135deg, #065f46, #047857);
+      color: #ffffff; border: 2px solid #6ee7b7; border-radius: 14px;
+      padding: 10px 16px; font-size: 13.5px; font-weight: 800;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55); max-width: 92vw; text-align: center;
+      pointer-events: none;
+    }
 
-  // 3. Levels & State Management
+    /* ===== TRUE FULL-SCREEN INSTAGRAM-STYLE REELS OVERLAY ===== */
+    #fsReelsOverlay {
+      position: fixed; inset: 0; width: 100vw; height: 100dvh; height: 100vh;
+      z-index: 9800; background: #040712; display: none; flex-direction: column;
+      overflow: hidden; overscroll-behavior: contain; touch-action: none;
+      font-family: inherit; color: #ffffff;
+    }
+    #fsReelsOverlay.open { display: flex; }
+    .fsr-top-bar {
+      position: relative; z-index: 5;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: max(10px, env(safe-area-inset-top)) 12px 8px;
+      background: linear-gradient(180deg, rgba(4,7,18,0.88) 0%, rgba(4,7,18,0) 100%);
+    }
+    .fsr-close-btn {
+      width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.28);
+      background: rgba(15,23,42,0.72); color: #fff; font-size: 16px; font-weight: 900;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .fsr-chap-pill {
+      flex: 1; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 12px; border-radius: 999px;
+      background: rgba(15,23,42,0.76); border: 1px solid rgba(251,191,36,0.55);
+      color: #fde68a; font-size: 12.2px; font-weight: 800; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .fsr-prog-line {
+      height: 3px; width: 100%; background: rgba(255,255,255,0.14); flex-shrink: 0;
+    }
+    .fsr-prog-fill {
+      height: 100%; background: linear-gradient(90deg, #38bdf8, #fbbf24, #10b981);
+      transition: width 0.25s ease;
+    }
+    .fsr-stage {
+      position: relative; flex: 1; width: 100%; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .fsr-slide {
+      position: relative; flex: 1; width: 100%; height: 100%;
+      padding: 10px 66px 14px 14px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      will-change: transform, opacity;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    .fsr-slide.anim-up { transform: translateY(-34px); opacity: 0.25; }
+    .fsr-slide.anim-down { transform: translateY(34px); opacity: 0.25; }
+    .fsr-slide.anim-shake { animation: fsrShake 0.32s ease; }
+    @keyframes fsrShake {
+      0%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-10px); }
+      65% { transform: translateY(4px); }
+    }
+    .fsr-meta-tags {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px;
+    }
+    .fsr-q-box {
+      font-size: 18px; font-weight: 900; line-height: 1.5; color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.45);
+      margin-bottom: 12px;
+    }
+    .fsr-opts {
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .fsr-opt {
+      width: 100%; text-align: left; padding: 11px 13px; border-radius: 13px;
+      border: 1.5px solid rgba(255,255,255,0.24);
+      background: rgba(8, 14, 30, 0.62);
+      color: #f8fafc; font-size: 14px; font-weight: 700; line-height: 1.45;
+      cursor: pointer; font-family: inherit;
+      transition: transform 0.1s ease, background 0.18s ease, border-color 0.18s ease;
+      white-space: pre-line;
+    }
+    .fsr-opt:active { transform: scale(0.985); }
+    .fsr-opt.big-opt { font-size: 12.8px; padding: 9px 11px; line-height: 1.45; }
+    .fsr-opt.ok { background: rgba(6, 95, 70, 0.85); border-color: #34d399; color: #ecfdf5; }
+    .fsr-opt.bad { background: rgba(153, 27, 27, 0.85); border-color: #f87171; color: #fef2f2; }
+    .fsr-explain {
+      margin-top: 12px; padding: 12px 13px; border-radius: 14px;
+      background: rgba(5, 10, 24, 0.84); border: 1.5px solid rgba(251, 191, 36, 0.65);
+      font-size: 13.4px; line-height: 1.6; color: #fef3c7; white-space: pre-line;
+    }
+    .fsr-swipe-cue {
+      margin-top: 14px; text-align: center; padding: 8px 10px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(52, 211, 153, 0.65);
+      color: #a7f3d0; font-size: 12.5px; font-weight: 800;
+      animation: fsrFloatUp 1.4s ease-in-out infinite;
+    }
+    .fsr-lock-cue {
+      margin-top: 14px; text-align: center; padding: 7px 10px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.55); border: 1px dashed rgba(255, 255, 255, 0.25);
+      color: #cbd5e1; font-size: 11.8px; font-weight: 700;
+    }
+    @keyframes fsrFloatUp {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* Right-side Instagram-style vertical icon rail */
+    .fsr-rail {
+      position: absolute; right: 8px; bottom: 26px; z-index: 6;
+      display: flex; flex-direction: column; gap: 14px; align-items: center;
+    }
+    .fsr-rail-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      background: none; border: none; color: #ffffff; cursor: pointer;
+      font-family: inherit; padding: 0;
+    }
+    .fsr-rail-ico {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(8, 15, 32, 0.72); border: 1.5px solid rgba(255,255,255,0.28);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      transition: transform 0.14s ease, background 0.18s ease;
+    }
+    .fsr-rail-btn:active .fsr-rail-ico { transform: scale(1.16); }
+    .fsr-rail-btn.liked .fsr-rail-ico { background: rgba(225, 29, 72, 0.85); border-color: #fda4af; }
+    .fsr-rail-btn.active-on .fsr-rail-ico { background: rgba(16, 185, 129, 0.72); border-color: #6ee7b7; }
+    .fsr-rail-lbl {
+      font-size: 10px; font-weight: 800; color: #f1f5f9;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+    }
+
+    /* Chapter Picker Sheet inside Full-Screen Reels */
+    #fsrChapSheet {
+      position: fixed; inset: 0; z-index: 9920;
+      background: rgba(4, 7, 18, 0.82); display: none;
+      align-items: flex-end; justify-content: center;
+    }
+    #fsrChapSheet.open { display: flex; }
+    .fsr-sheet-box {
+      width: 100%; max-width: 560px; max-height: 76vh;
+      background: #0b152a; border-top: 2px solid #fbbf24;
+      border-radius: 20px 20px 0 0; padding: 14px;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .fsr-sheet-list {
+      overflow-y: auto; margin-top: 10px; display: flex; flex-direction: column; gap: 7px;
+      padding-bottom: 14px;
+    }
+    .fsr-chap-row {
+      width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid rgba(56,189,248,0.28); background: rgba(15,23,42,0.88);
+      color: #f8fafc; font-size: 13px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .fsr-chap-row.cur { border-color: #fbbf24; background: rgba(245,158,11,0.18); color: #fde68a; }
+  `;
+  document.head.appendChild(st);
+
+  // 3. Levels, Gradients & State
   const SPARK_LEVELS = [
     { minXp: 0,    name: "शुरुआत",        icon: "🌱", badge: "Level 1" },
     { minXp: 150,  name: "तेज़ विद्यार्थी",  icon: "⚡", badge: "Level 2" },
@@ -173,32 +230,35 @@
   ];
 
   const REEL_GRADIENTS = [
-    "linear-gradient(155deg, #1e1b4b 0%, #312e81 48%, #0f172a 100%)",
-    "linear-gradient(155deg, #064e3b 0%, #0f766e 50%, #082f49 100%)",
-    "linear-gradient(155deg, #4c1d95 0%, #701a75 50%, #1e1b4b 100%)",
-    "linear-gradient(155deg, #7c2d12 0%, #9a3412 45%, #1c1917 100%)",
-    "linear-gradient(155deg, #0c4a6e 0%, #1d4ed8 50%, #0f172a 100%)",
-    "linear-gradient(155deg, #831843 0%, #9d174d 45%, #1f1235 100%)"
+    "linear-gradient(160deg, #17133b 0%, #241d5c 48%, #090f24 100%)",
+    "linear-gradient(160deg, #063b33 0%, #0d5c55 50%, #071f33 100%)",
+    "linear-gradient(160deg, #3b135c 0%, #581c5f 48%, #130f2c 100%)",
+    "linear-gradient(160deg, #4a1d0b 0%, #732c11 45%, #161110 100%)",
+    "linear-gradient(160deg, #0a3454 0%, #154285 50%, #0a1024 100%)",
+    "linear-gradient(160deg, #5c1033 0%, #7a1847 45%, #170d26 100%)"
+  ];
+
+  const REEL_BOOKS = [
+    { id: "geo",  icon: "🌍", name: "भूगोल (Geography)",        sub: "सभी 28 अध्याय • खण्ड अ, ब व स" },
+    { id: "hist", icon: "🏛️", name: "इतिहास (History)",          sub: "सभी 9 अध्याय • बोर्ड पैटर्न" },
+    { id: "pol",  icon: "⚖️", name: "राजनीति विज्ञान (Pol.Sci)", sub: "सभी 7 अध्याय • बोर्ड पैटर्न" },
+    { id: "hin",  icon: "📖", name: "हिंदी (Hindi)",             sub: "सभी 7 अध्याय • आरोह व वितान" },
+    { id: "eng",  icon: "🔤", name: "अंग्रेज़ी (English)",        sub: "सभी 6 अध्याय • Flamingo/Vistas" },
+    { id: "comp", icon: "💻", name: "कंप्यूटर कोर्स (A to Z)",   sub: "सभी 12 अध्याय • Windows/Linux" }
   ];
 
   function getTodayISO() {
     const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return y + "-" + m + "-" + day;
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
 
   function daysBetweenISO(isoA, isoB) {
     if (!isoA || !isoB) return 999;
-    const a = new Date(isoA + "T00:00:00");
-    const b = new Date(isoB + "T00:00:00");
-    return Math.round((b.getTime() - a.getTime()) / 86400000);
+    return Math.round((new Date(isoB + "T00:00:00").getTime() - new Date(isoA + "T00:00:00").getTime()) / 86400000);
   }
 
   function getLevelInfo(xp) {
-    let cur = SPARK_LEVELS[0];
-    let next = SPARK_LEVELS[1];
+    let cur = SPARK_LEVELS[0], next = SPARK_LEVELS[1];
     for (let i = 0; i < SPARK_LEVELS.length; i++) {
       if (xp >= SPARK_LEVELS[i].minXp) {
         cur = SPARK_LEVELS[i];
@@ -211,38 +271,22 @@
   function ensureSparkState() {
     if (!state.studySpark || typeof state.studySpark !== "object") {
       state.studySpark = {
-        streak: 0,
-        bestStreak: 0,
-        shields: 1,
-        xp: 0,
-        lastActiveDate: "",
-        todayDate: "",
-        todayReels: 0,
-        todayRapid: 0,
-        todayWeakFixed: 0,
-        todayCelebrated: false,
-        masteredReels: {},
-        bookmarkedReels: {},
-        weakPool: [],
-        rapidBestScore: 0,
-        rapidGamesPlayed: 0,
-        weeklyLog: {} // { "YYYY-MM-DD": { reels, rapid, xp } }
+        streak: 0, bestStreak: 0, shields: 1, xp: 0,
+        lastActiveDate: "", todayDate: "",
+        todayReels: 0, todayRapid: 0, todayWeakFixed: 0, todayCelebrated: false,
+        likedReels: {}, savedReels: [], bookProgress: {},
+        weakPool: [], rapidBestScore: 0, rapidGamesPlayed: 0,
+        weeklyLog: {}, reelsMusicOn: true, reelsVoiceOn: true
       };
     }
     const sp = state.studySpark;
     const today = getTodayISO();
-
-    // Daily rollover + automatic streak shield protection!
     if (sp.todayDate !== today) {
       if (sp.lastActiveDate) {
         const gap = daysBetweenISO(sp.lastActiveDate, today);
         if (gap === 2 && sp.streak > 0) {
-          if (sp.shields > 0) {
-            sp.shields -= 1;
-            // Streak protected by 1 shield!
-          } else {
-            sp.streak = 0;
-          }
+          if (sp.shields > 0) sp.shields -= 1;
+          else sp.streak = 0;
         } else if (gap > 2) {
           sp.streak = 0;
         }
@@ -253,11 +297,13 @@
       sp.todayWeakFixed = 0;
       sp.todayCelebrated = false;
     }
-
-    if (!sp.masteredReels) sp.masteredReels = {};
-    if (!sp.bookmarkedReels) sp.bookmarkedReels = {};
+    if (!sp.likedReels || typeof sp.likedReels !== "object") sp.likedReels = {};
+    if (!Array.isArray(sp.savedReels)) sp.savedReels = [];
+    if (!sp.bookProgress || typeof sp.bookProgress !== "object") sp.bookProgress = {};
     if (!Array.isArray(sp.weakPool)) sp.weakPool = [];
     if (!sp.weeklyLog || typeof sp.weeklyLog !== "object") sp.weeklyLog = {};
+    if (typeof sp.reelsMusicOn === "undefined") sp.reelsMusicOn = true;
+    if (typeof sp.reelsVoiceOn === "undefined") sp.reelsVoiceOn = true;
     return sp;
   }
 
@@ -269,7 +315,7 @@
     div.className = "sp-toast";
     div.textContent = msg;
     document.body.appendChild(div);
-    setTimeout(() => { if (div && div.parentNode) div.remove(); }, 3400);
+    setTimeout(() => { if (div && div.parentNode) div.remove(); }, 3000);
   }
 
   function playSparkTone(type) {
@@ -290,10 +336,10 @@
         osc.frequency.setValueAtTime(783.99, now + 0.18);
       } else {
         osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(140, now + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(145, now + 0.13);
       }
       g.gain.setValueAtTime(0.001, now);
-      g.gain.exponentialRampToValueAtTime(0.11, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.10, now + 0.02);
       g.gain.exponentialRampToValueAtTime(0.001, now + (type === "win" ? 0.34 : 0.16));
       osc.connect(g); g.connect(ac.destination);
       osc.start(now); osc.stop(now + 0.36);
@@ -319,28 +365,21 @@
       sp.todayWeakFixed += 1;
     }
 
-    // Activate daily streak once minimum 5-minute activity is reached (5 reels OR 1 rapid game OR 1 weak fix)
     const hitMinToday = (sp.todayReels >= 5 || sp.todayRapid >= 1 || sp.todayWeakFixed >= 1);
     if (hitMinToday && sp.lastActiveDate !== today) {
       const gap = sp.lastActiveDate ? daysBetweenISO(sp.lastActiveDate, today) : 1;
-      if (!sp.lastActiveDate || gap <= 2) {
-        sp.streak = (sp.streak || 0) + 1;
-      } else {
-        sp.streak = 1;
-      }
+      sp.streak = (!sp.lastActiveDate || gap <= 2) ? ((sp.streak || 0) + 1) : 1;
       sp.lastActiveDate = today;
       if (sp.streak > (sp.bestStreak || 0)) sp.bestStreak = sp.streak;
-      // Earn 1 Streak Shield every 3 consecutive days (max 3 shields)
       if (sp.streak % 3 === 0 && sp.shields < 3) {
         sp.shields += 1;
-        showSparkToast("🔥 " + sp.streak + " दिन की स्ट्रीक पूरी! आपको 1 नया 🛡️ बचाव कवच मिला!");
+        showSparkToast("🔥 " + sp.streak + " दिन की स्ट्रीक! आपको 1 नया 🛡️ बचाव कवच मिला!");
       } else {
-        showSparkToast("🔥 आज की स्ट्रीक जल गई! लगातार दिन: " + sp.streak);
+        showSparkToast("🔥 आज की पढ़ाई स्ट्रीक जल गई! लगातार दिन: " + sp.streak);
       }
       playSparkTone("win");
     }
 
-    // Celebrate when ALL 3 daily tiny goals are ticked!
     if (!sp.todayCelebrated && sp.todayReels >= 5 && sp.todayRapid >= 1 && sp.todayWeakFixed >= 1) {
       sp.todayCelebrated = true;
       sp.xp += 30;
@@ -349,154 +388,758 @@
       playSparkTone("win");
     }
 
-    // Prune weeklyLog to last 21 days so localStorage stays super lightweight
     const keys = Object.keys(sp.weeklyLog).sort();
-    while (keys.length > 21) {
-      delete sp.weeklyLog[keys.shift()];
-    }
-
+    while (keys.length > 21) delete sp.weeklyLog[keys.shift()];
     if (typeof saveState === "function") saveState();
   }
 
-  // 4. Dynamic Zero-Bloat Reel & Rapid-Fire Content Builder (pulls from existing offline banks!)
-  let _cachedReels = null;
-  let _cachedRapidPool = null;
+  // =========================================================================
+  // 4. 100% OFFLINE CINEMATIC MOTIVATIONAL MOVIE-STYLE MUSIC ENGINE (0 KB!)
+  //    Soft inspiring piano + warm cinematic string pad + Smart Auto-Ducking!
+  // =========================================================================
+  const _cinematicMusic = {
+    ctx: null,
+    masterGain: null,
+    running: false,
+    stepTimer: null,
+    duckTimer: null,
+    stepIdx: 0,
+    // Inspiring movie score progression: Cmaj7 -> Gsus -> Am7 -> Fmaj7 (uplifting & calm!)
+    chords: [
+      { bass: 130.81, pad: [261.63, 329.63, 392.00], arp: [523.25, 659.25, 783.99, 659.25] }, // C major
+      { bass: 98.00,  pad: [246.94, 293.66, 392.00], arp: [493.88, 587.33, 783.99, 587.33] }, // G major
+      { bass: 110.00, pad: [261.63, 329.63, 440.00], arp: [523.25, 659.25, 880.00, 659.25] }, // A minor
+      { bass: 87.31,  pad: [261.63, 349.23, 440.00], arp: [523.25, 698.46, 880.00, 698.46] }  // F major
+    ]
+  };
 
-  function buildAllStudyReels() {
-    if (_cachedReels && _cachedReels.length) return _cachedReels;
-    const list = [];
-    let uid = 1;
-
-    // A. Geography definitions & objectives (Part A, B, C)
-    if (typeof APP_DATA !== "undefined" && APP_DATA.geo) {
-      ["a", "b", "c"].forEach(pid => {
-        const part = APP_DATA.geo[pid];
-        if (!part || !Array.isArray(part.chapters)) return;
-        part.chapters.forEach(c => {
-          (c.definitions || []).forEach(d => {
-            list.push({
-              id: "r_geo_d_" + (uid++),
-              sub: "geo", subLabel: "🌍 भूगोल", tag: "परिभाषा • अध्याय " + c.no,
-              front: d.term,
-              back: d.meaning,
-              hint: c.title
-            });
-          });
-          (c.objectives || []).forEach(o => {
-            list.push({
-              id: "r_geo_o_" + (uid++),
-              sub: "geo", subLabel: "🌍 भूगोल", tag: "1-अंक बोर्ड तथ्य",
-              front: o.q,
-              back: o.a,
-              hint: c.title
-            });
-          });
-        });
-      });
-    }
-
-    // B. Flashcards & Math Formulas
-    if (typeof APP_DATA !== "undefined") {
-      (APP_DATA.flashcards || []).forEach(fc => {
-        list.push({
-          id: "r_fc_" + (uid++),
-          sub: "geo", subLabel: "🏆 टॉपर कार्ड", tag: "त्वरित रिवीज़न",
-          front: fc.q,
-          back: fc.a,
-          hint: "बोर्ड परीक्षा विशेष"
-        });
-      });
-      (APP_DATA.math_formulas || []).forEach(mf => {
-        list.push({
-          id: "r_mf_" + (uid++),
-          sub: "geo", subLabel: "📐 सूत्र कार्ड", tag: mf.topic,
-          front: mf.topic + " का सूत्र क्या है?",
-          back: mf.formula + "\n" + mf.example,
-          hint: "गणना सूत्र"
-        });
-      });
-    }
-
-    // C. History, Political Science, Hindi, English from VARSHIK_EXTRA_BANKS
-    const subNames = { hist: "🏛️ इतिहास", pol: "⚖️ राजनीति", hin: "📖 हिंदी", eng: "🔤 अंग्रेज़ी" };
-    if (typeof VARSHIK_EXTRA_BANKS !== "undefined") {
-      Object.keys(subNames).forEach(sk => {
-        const bk = VARSHIK_EXTRA_BANKS[sk];
-        if (!bk || !Array.isArray(bk.chapterFacts)) return;
-        bk.chapterFacts.forEach((grp, gi) => {
-          (grp || []).forEach(f => {
-            list.push({
-              id: "r_" + sk + "_" + (uid++),
-              sub: sk, subLabel: subNames[sk], tag: "इकाई " + (gi + 1) + " • मुख्य तथ्य",
-              front: f.q || f.term,
-              back: f.ans + (f.stmt ? ("\n" + f.stmt) : ""),
-              hint: f.term
-            });
-          });
-        });
-      });
-    }
-
-    // D. Computer Course (v4.5)
-    if (window.AASHENEE_COMPUTER_DATA && Array.isArray(window.AASHENEE_COMPUTER_DATA.quizBank)) {
-      window.AASHENEE_COMPUTER_DATA.quizBank.forEach(cq => {
-        list.push({
-          id: "r_comp_" + (uid++),
-          sub: "comp", subLabel: "💻 कंप्यूटर", tag: cq.cat,
-          front: cq.qHi + "\n(" + cq.qEn + ")",
-          back: "✅ " + cq.opts[cq.ans] + "\n" + cq.expHi,
-          hint: "A-to-Z कंप्यूटर कोर्स"
-        });
-      });
-    }
-
-    _cachedReels = list;
-    return _cachedReels;
+  function isAppSpeakingNow() {
+    try {
+      if (typeof univSpeakActive !== "undefined" && univSpeakActive) return true;
+      if ("speechSynthesis" in window && window.speechSynthesis.speaking) return true;
+    } catch (e) {}
+    return false;
   }
 
+  function playSoftNote(ctx, dest, freq, type, startTime, dur, peakGain) {
+    try {
+      const osc = ctx.createOscillator();
+      const flt = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+      flt.type = "lowpass";
+      flt.frequency.setValueAtTime(type === "sine" ? 1400 : 1100, startTime);
+      g.gain.setValueAtTime(0.0001, startTime);
+      g.gain.linearRampToValueAtTime(peakGain, startTime + Math.min(0.18, dur * 0.25));
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+      osc.connect(flt);
+      flt.connect(g);
+      g.connect(dest);
+      osc.start(startTime);
+      osc.stop(startTime + dur + 0.05);
+    } catch (e) {}
+  }
+
+  function startCinematicMusic() {
+    const sp = ensureSparkState();
+    if (!sp.reelsMusicOn) return;
+    if (_cinematicMusic.running) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!_cinematicMusic.ctx) {
+        _cinematicMusic.ctx = new AC();
+        _cinematicMusic.masterGain = _cinematicMusic.ctx.createGain();
+        _cinematicMusic.masterGain.gain.setValueAtTime(0.05, _cinematicMusic.ctx.currentTime);
+        _cinematicMusic.masterGain.connect(_cinematicMusic.ctx.destination);
+      }
+      if (_cinematicMusic.ctx.state === "suspended") {
+        _cinematicMusic.ctx.resume().catch(() => {});
+      }
+      _cinematicMusic.running = true;
+
+      const tickBar = () => {
+        if (!_cinematicMusic.running || !_cinematicMusic.ctx) return;
+        const ctx = _cinematicMusic.ctx;
+        const dest = _cinematicMusic.masterGain;
+        const now = ctx.currentTime + 0.04;
+        const ch = _cinematicMusic.chords[_cinematicMusic.stepIdx % _cinematicMusic.chords.length];
+        _cinematicMusic.stepIdx++;
+
+        // Warm cinematic low bass & lush string pad (3.2 seconds)
+        playSoftNote(ctx, dest, ch.bass, "sine", now, 3.1, 0.26);
+        ch.pad.forEach(f => playSoftNote(ctx, dest, f, "triangle", now, 3.0, 0.075));
+
+        // Gentle inspirational piano-bell arpeggio (4 notes across bar)
+        ch.arp.forEach((f, idx) => {
+          playSoftNote(ctx, dest, f, "sine", now + idx * 0.78, 1.05, 0.095);
+        });
+      };
+
+      tickBar();
+      _cinematicMusic.stepTimer = setInterval(tickBar, 3150);
+
+      // Smart Auto-Ducking: Whisper-soft during voice narration, gentle swell during silence!
+      _cinematicMusic.duckTimer = setInterval(() => {
+        if (!_cinematicMusic.running || !_cinematicMusic.ctx || !_cinematicMusic.masterGain) return;
+        const target = isAppSpeakingNow() ? 0.032 : 0.16;
+        try {
+          _cinematicMusic.masterGain.gain.setTargetAtTime(target, _cinematicMusic.ctx.currentTime, 0.16);
+        } catch (e) {}
+      }, 180);
+    } catch (e) {}
+  }
+
+  function stopCinematicMusic() {
+    _cinematicMusic.running = false;
+    if (_cinematicMusic.stepTimer) { clearInterval(_cinematicMusic.stepTimer); _cinematicMusic.stepTimer = null; }
+    if (_cinematicMusic.duckTimer) { clearInterval(_cinematicMusic.duckTimer); _cinematicMusic.duckTimer = null; }
+    try {
+      if (_cinematicMusic.masterGain && _cinematicMusic.ctx) {
+        _cinematicMusic.masterGain.gain.setTargetAtTime(0.0001, _cinematicMusic.ctx.currentTime, 0.08);
+      }
+    } catch (e) {}
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopCinematicMusic();
+  });
+
+  // =========================================================================
+  // 5. FULL-SCREEN BOOK-WISE CHAPTER 1 -> LAST TWISTED ANNUAL EXAM REELS ENGINE
+  // =========================================================================
+  const _fsr = {
+    open: false,
+    bookId: "geo",
+    bookName: "भूगोल",
+    bookIcon: "🌍",
+    chapters: [],     // List of chapters for selected book
+    chapIdx: 0,       // Current chapter index (0 .. chapters.length - 1)
+    cards: [],        // Twisted annual-exam question cards + end-of-chapter celebration card
+    cardIdx: 0,       // Current card index inside chapter
+    answeredMap: {},  // { cardIdx: { pickedIdx, isCorrect } }
+    chapCorrect: 0,
+    chapTotal: 0,
+    speakDebounce: null,
+    touchStartY: 0,
+    touchStartX: 0,
+    wheelLockTs: 0,
+    savedMode: false
+  };
+
+  function getBookChaptersList(bookId) {
+    if (bookId === "comp") {
+      const chaps = (window.AASHENEE_COMPUTER_DATA && window.AASHENEE_COMPUTER_DATA.chapters) || [];
+      return chaps.map((c, idx) => ({
+        uid: "comp_" + c.no,
+        chapNo: c.no,
+        shortTitle: c.titleHi,
+        title: "अध्याय " + c.no + ": " + c.titleHi,
+        rawComp: c
+      }));
+    }
+    if (typeof getVarshikCatalog === "function") {
+      const all = getVarshikCatalog();
+      return all.filter(c => c.subId === bookId);
+    }
+    return [];
+  }
+
+  function buildTwistedChapterReelCards(bookId, chapObj, chapIdx) {
+    const cards = [];
+    const seed = (chapIdx + 1) * 97 + (Date.now() % 1000) + bookId.charCodeAt(0) * 13;
+
+    if (bookId === "comp") {
+      const bank = (window.AASHENEE_COMPUTER_DATA && window.AASHENEE_COMPUTER_DATA.quizBank) || [];
+      const chQs = bank.filter(q => q.ch === chapObj.chapNo);
+      // 1. Direct MCQ + Blank + TF twists for Computer Chapter
+      chQs.forEach((q, i) => {
+        cards.push({
+          uid: "comp_" + chapObj.chapNo + "_mcq_" + i,
+          kind: "सही विकल्प (MCQ)",
+          marks: 1,
+          isBig: false,
+          chap: chapObj.shortTitle,
+          q: q.qHi + "\n(" + q.qEn + ")",
+          speakQ: "सही विकल्प चुनिए। " + q.qHi,
+          opts: q.opts.slice(),
+          ansIdx: q.ans,
+          ansText: q.opts[q.ans],
+          explain: q.expHi + "\n(" + q.expEn + ")"
+        });
+      });
+      // Also convert chapter Q&As into comprehension questions
+      const rawCh = chapObj.rawComp;
+      if (rawCh && Array.isArray(rawCh.qa)) {
+        rawCh.qa.forEach((qa, qi) => {
+          const otherAns = (window.AASHENEE_COMPUTER_DATA.chapters || [])
+            .filter(c => c.no !== rawCh.no)
+            .flatMap(c => (c.qa || []).map(x => x.aHi))
+            .slice(0, 3);
+          while (otherAns.length < 3) otherAns.push("यह कथन इस कंप्यूटर अध्याय से संबंधित नहीं है।");
+          const opts = [qa.aHi, otherAns[0], otherAns[1], otherAns[2]];
+          const rot = (qi + chapObj.chapNo) % 4;
+          const shOpts = opts.slice(rot).concat(opts.slice(0, rot));
+          cards.push({
+            uid: "comp_" + chapObj.chapNo + "_qa_" + qi,
+            kind: "लघु उत्तरीय (3 अंक)",
+            marks: 3,
+            isBig: true,
+            chap: chapObj.shortTitle,
+            q: qa.qHi + "\n(" + qa.qEn + ")",
+            speakQ: "महत्वपूर्ण प्रश्न। " + qa.qHi + " नीचे दिए गए चार उत्तरों में से सही उत्तर चुनिए।",
+            opts: shOpts,
+            ansIdx: shOpts.indexOf(qa.aHi),
+            ansText: qa.aHi,
+            explain: qa.aHi + "\n(" + qa.aEn + ")"
+          });
+        });
+      }
+    } else if (typeof buildAutoVoiceQuestions === "function") {
+      // Generates ALL twisted Annual Exam formats for this exact chapter!
+      // (सही विकल्प, रिक्त स्थान, सत्य/असत्य, सही जोड़ी, एक शब्द/वाक्य, 2/3/4 अंक बोर्ड प्रश्न)
+      const qs = buildAutoVoiceQuestions(bookId, "mix", seed, [chapObj]) || [];
+      qs.forEach((q, i) => {
+        cards.push({
+          uid: bookId + "_c" + chapObj.chapNo + "_q" + i + "_" + String(q.q || "").slice(0, 18),
+          kind: q.kind || "बोर्ड प्रश्न",
+          marks: q.marks || 1,
+          isBig: !!q.isBig,
+          chap: q.chap || chapObj.shortTitle,
+          q: q.q,
+          speakQ: q.speakQ || q.q,
+          opts: q.opts || [],
+          ansIdx: q.ansIdx,
+          ansText: q.ansText || ((q.opts && q.opts[q.ansIdx]) || ""),
+          explain: q.deepExplain || q.ansText || ""
+        });
+      });
+    }
+
+    // Add End-of-Chapter Celebration Reel Card at the very end
+    cards.push({
+      isCelebration: true,
+      uid: "celeb_" + bookId + "_" + chapIdx,
+      chapNo: chapObj.chapNo,
+      chapTitle: chapObj.shortTitle
+    });
+    return cards;
+  }
+
+  function ensureFsReelsDOM() {
+    if (!document.getElementById("fsReelsOverlay")) {
+      const ov = document.createElement("div");
+      ov.id = "fsReelsOverlay";
+      document.body.appendChild(ov);
+    }
+    if (!document.getElementById("fsrChapSheet")) {
+      const sh = document.createElement("div");
+      sh.id = "fsrChapSheet";
+      sh.onclick = function (e) { if (e.target === sh) closeFsrChapterPicker(); };
+      document.body.appendChild(sh);
+    }
+  }
+
+  function scheduleReelAutoSpeak(isAnswerMode, isCorrect) {
+    if (_fsr.speakDebounce) { clearTimeout(_fsr.speakDebounce); _fsr.speakDebounce = null; }
+    if (typeof stopUniversalSpeech === "function") stopUniversalSpeech();
+
+    const sp = ensureSparkState();
+    if (!sp.reelsVoiceOn || !_fsr.open) return;
+
+    const card = _fsr.cards[_fsr.cardIdx];
+    if (!card) return;
+
+    _fsr.speakDebounce = setTimeout(() => {
+      if (!_fsr.open || typeof speakTextUniversal !== "function") return;
+      if (card.isCelebration) {
+        const msg = "शानदार! अध्याय " + card.chapNo + " पूरा हो गया। अगला अध्याय शुरू करने के लिए ऊपर स्वाइप करें।";
+        speakTextUniversal(msg, "अध्याय पूर्ण", null);
+        return;
+      }
+      if (isAnswerMode) {
+        const prefix = isCorrect ? "बिल्कुल सही जवाब!" : "सही उत्तर है: " + card.ansText + "।";
+        const expClean = String(card.explain || "").slice(0, 260);
+        speakTextUniversal(prefix + "\n" + expClean, isCorrect ? "सही उत्तर" : "सही समझ", null);
+      } else {
+        speakTextUniversal(card.speakQ || card.q, card.kind || "स्टडी रील", null);
+      }
+    }, 250);
+  }
+
+  function loadChapterIntoFsReels(chapIdx, startCardIdx) {
+    const ch = _fsr.chapters[chapIdx];
+    if (!ch) return;
+    _fsr.chapIdx = chapIdx;
+    _fsr.cards = buildTwistedChapterReelCards(_fsr.bookId, ch, chapIdx);
+    _fsr.cardIdx = Math.max(0, Math.min(_fsr.cards.length - 1, startCardIdx || 0));
+    _fsr.answeredMap = {};
+    _fsr.chapCorrect = 0;
+    _fsr.chapTotal = Math.max(0, _fsr.cards.length - 1);
+
+    const sp = ensureSparkState();
+    sp.bookProgress[_fsr.bookId] = { chapIdx: chapIdx, updatedAt: getTodayISO() };
+    if (typeof saveState === "function") saveState();
+
+    renderFullScreenReel("none");
+    scheduleReelAutoSpeak(false, false);
+  }
+
+  window.launchFullScreenBookReels = function (bookId, explicitChapIdx) {
+    ensureFsReelsDOM();
+    if (typeof unlockAudioForWebView === "function") unlockAudioForWebView();
+
+    const sp = ensureSparkState();
+    if (bookId === "saved") {
+      if (!sp.savedReels.length) {
+        showSparkToast("🔖 अभी कोई रील सेव नहीं है—किसी भी रील में 🔖 दबाकर सेव करें!");
+        return;
+      }
+      _fsr.savedMode = true;
+      _fsr.bookId = "saved";
+      _fsr.bookName = "सेव किए गए रील्स";
+      _fsr.bookIcon = "🔖";
+      _fsr.chapters = [{ chapNo: 1, shortTitle: "मेरी सेव की गई सूची" }];
+      _fsr.chapIdx = 0;
+      _fsr.cards = sp.savedReels.slice();
+      _fsr.cardIdx = 0;
+      _fsr.answeredMap = {};
+      _fsr.chapCorrect = 0;
+      _fsr.chapTotal = _fsr.cards.length;
+      _fsr.open = true;
+      document.getElementById("fsReelsOverlay").classList.add("open");
+      startCinematicMusic();
+      renderFullScreenReel("none");
+      scheduleReelAutoSpeak(false, false);
+      return;
+    }
+
+    const bk = REEL_BOOKS.find(b => b.id === bookId) || REEL_BOOKS[0];
+    const chaps = getBookChaptersList(bk.id);
+    if (!chaps.length) {
+      showSparkToast("इस किताब के अध्याय लोड नहीं हो सके।");
+      return;
+    }
+
+    _fsr.savedMode = false;
+    _fsr.bookId = bk.id;
+    _fsr.bookName = bk.name.split(" (")[0];
+    _fsr.bookIcon = bk.icon;
+    _fsr.chapters = chaps;
+
+    let startCh = 0;
+    if (typeof explicitChapIdx === "number" && explicitChapIdx >= 0 && explicitChapIdx < chaps.length) {
+      startCh = explicitChapIdx;
+    } else if (sp.bookProgress[bk.id] && typeof sp.bookProgress[bk.id].chapIdx === "number") {
+      startCh = Math.min(chaps.length - 1, Math.max(0, sp.bookProgress[bk.id].chapIdx));
+    }
+
+    _fsr.open = true;
+    document.getElementById("fsReelsOverlay").classList.add("open");
+    startCinematicMusic();
+    loadChapterIntoFsReels(startCh, 0);
+  };
+
+  window.closeFullScreenReels = function () {
+    _fsr.open = false;
+    if (_fsr.speakDebounce) { clearTimeout(_fsr.speakDebounce); _fsr.speakDebounce = null; }
+    if (typeof stopUniversalSpeech === "function") stopUniversalSpeech();
+    stopCinematicMusic();
+    const ov = document.getElementById("fsReelsOverlay");
+    if (ov) ov.classList.remove("open");
+    closeFsrChapterPicker();
+    if (typeof renderApp === "function") renderApp();
+  };
+
+  window.openFsrChapterPicker = function () {
+    if (_fsr.savedMode) return;
+    const sh = document.getElementById("fsrChapSheet");
+    if (!sh) return;
+    sh.innerHTML = `
+      <div class="fsr-sheet-box">
+        <div class="flex-between">
+          <div>
+            <div style="font-size:15.5px;font-weight:900;color:#fde047;">${_fsr.bookIcon} ${esc(_fsr.bookName)} — अध्याय चुनें (1 से ${_fsr.chapters.length})</div>
+            <div style="font-size:11.5px;color:#94a3b8;">या नीचे से दूसरी किताब बदलें:</div>
+          </div>
+          <button type="button" class="fsr-close-btn" onclick="closeFsrChapterPicker()">✕</button>
+        </div>
+        <div class="flex-row mt-12" style="gap:6px;overflow-x:auto;padding-bottom:4px;">
+          ${REEL_BOOKS.map(b => `
+            <button type="button" class="btn ${b.id === _fsr.bookId ? 'btn-amber' : ''}" style="padding:5px 9px;font-size:11.5px;white-space:nowrap;" onclick="switchFsrBook('${b.id}')">${b.icon} ${esc(b.name.split(' (')[0])}</button>
+          `).join("")}
+        </div>
+        <div class="fsr-sheet-list">
+          ${_fsr.chapters.map((c, idx) => `
+            <button type="button" class="fsr-chap-row ${idx === _fsr.chapIdx ? 'cur' : ''}" onclick="jumpFsrChapter(${idx})">
+              <span><strong>अध्याय ${c.chapNo}:</strong> ${esc(c.shortTitle)}</span>
+              <span>${idx === _fsr.chapIdx ? '▶️ चालू' : 'खोलें →'}</span>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+    `;
+    sh.classList.add("open");
+  };
+
+  window.closeFsrChapterPicker = function () {
+    const sh = document.getElementById("fsrChapSheet");
+    if (sh) sh.classList.remove("open");
+  };
+
+  window.switchFsrBook = function (newBookId) {
+    closeFsrChapterPicker();
+    window.launchFullScreenBookReels(newBookId, 0);
+  };
+
+  window.jumpFsrChapter = function (idx) {
+    closeFsrChapterPicker();
+    loadChapterIntoFsReels(idx, 0);
+  };
+
+  window.pickFsReelOption = function (optIdx) {
+    const card = _fsr.cards[_fsr.cardIdx];
+    if (!card || card.isCelebration) return;
+    if (_fsr.answeredMap[_fsr.cardIdx]) return; // Already answered
+
+    const isCorrect = (optIdx === card.ansIdx);
+    _fsr.answeredMap[_fsr.cardIdx] = { pickedIdx: optIdx, isCorrect: isCorrect };
+    if (isCorrect) {
+      _fsr.chapCorrect += 1;
+      awardSparkActivity(10, "reel");
+      playSparkTone("good");
+    } else {
+      awardSparkActivity(4, "reel");
+      playSparkTone("wrong");
+      // Save wrong question to Weak Pool for gentle later revision
+      const sp = ensureSparkState();
+      if (!card.isBig && card.opts && card.opts.length === 4 && !sp.weakPool.some(w => w.id === card.uid)) {
+        sp.weakPool.unshift({
+          id: card.uid, subLabel: _fsr.bookName,
+          q: card.q, opts: card.opts.slice(), ans: card.ansIdx, exp: card.explain
+        });
+        if (sp.weakPool.length > 30) sp.weakPool.pop();
+        if (typeof saveState === "function") saveState();
+      }
+    }
+
+    renderFullScreenReel("none");
+    scheduleReelAutoSpeak(true, isCorrect);
+  };
+
+  function advanceFsReel(dir) {
+    const card = _fsr.cards[_fsr.cardIdx];
+    if (!card) return;
+
+    // ANSWER-FIRST RULE: Must answer (right or wrong) before swiping UP to next reel!
+    if (dir > 0 && !card.isCelebration && !_fsr.answeredMap[_fsr.cardIdx]) {
+      const slide = document.getElementById("fsrSlideBody");
+      if (slide) {
+        slide.classList.remove("anim-shake");
+        void slide.offsetWidth;
+        slide.classList.add("anim-shake");
+      }
+      showSparkToast("👆 पहले कोई एक विकल्प चुनें (सही या गलत) — फिर ऊपर स्वाइप करें!");
+      return;
+    }
+
+    if (dir > 0) {
+      if (_fsr.cardIdx + 1 < _fsr.cards.length) {
+        _fsr.cardIdx += 1;
+        renderFullScreenReel("up");
+        scheduleReelAutoSpeak(false, false);
+      } else if (!_fsr.savedMode) {
+        // Move smoothly from Chapter N to Chapter N+1!
+        if (_fsr.chapIdx + 1 < _fsr.chapters.length) {
+          loadChapterIntoFsReels(_fsr.chapIdx + 1, 0);
+          showSparkToast("🚀 अध्याय " + (_fsr.chapIdx + 1) + " शुरू हो गया!");
+        } else {
+          // Entire book finished -> cycle back to Chapter 1 with celebration!
+          showSparkToast("🏆 बधाई! पूरी किताब के सभी अध्याय पूर्ण हुए!");
+          loadChapterIntoFsReels(0, 0);
+        }
+      } else {
+        _fsr.cardIdx = 0;
+        renderFullScreenReel("up");
+        scheduleReelAutoSpeak(false, false);
+      }
+    } else if (dir < 0) {
+      if (_fsr.cardIdx > 0) {
+        _fsr.cardIdx -= 1;
+        renderFullScreenReel("down");
+        scheduleReelAutoSpeak(false, false);
+      } else if (!_fsr.savedMode && _fsr.chapIdx > 0) {
+        loadChapterIntoFsReels(_fsr.chapIdx - 1, 0);
+      } else {
+        showSparkToast("यह पहला प्रश्न है");
+      }
+    }
+  }
+
+  window.onFsrTouchStart = function (ev) {
+    if (ev && ev.touches && ev.touches.length === 1) {
+      _fsr.touchStartY = ev.touches[0].clientY;
+      _fsr.touchStartX = ev.touches[0].clientX;
+    }
+  };
+
+  window.onFsrTouchEnd = function (ev) {
+    if (!ev || !ev.changedTouches || !ev.changedTouches.length) return;
+    const dy = _fsr.touchStartY - ev.changedTouches[0].clientY;
+    const dx = Math.abs(_fsr.touchStartX - ev.changedTouches[0].clientX);
+    if (Math.abs(dy) < 52 || Math.abs(dy) < dx * 1.2) return;
+    const slide = document.getElementById("fsrSlideBody");
+    // Don't hijack internal scroll if card is scrolled mid-way on small screen
+    if (slide && slide.scrollHeight > slide.clientHeight + 24) {
+      const atBottom = (slide.scrollTop + slide.clientHeight >= slide.scrollHeight - 18);
+      const atTop = (slide.scrollTop <= 18);
+      if (dy > 0 && !atBottom) return;
+      if (dy < 0 && !atTop) return;
+    }
+    if (dy > 52) advanceFsReel(1);
+    else if (dy < -52) advanceFsReel(-1);
+  };
+
+  window.onFsrWheel = function (ev) {
+    if (!_fsr.open) return;
+    const now = Date.now();
+    if (now - _fsr.wheelLockTs < 420) return;
+    if (Math.abs(ev.deltaY) < 28) return;
+    _fsr.wheelLockTs = now;
+    if (ev.deltaY > 0) advanceFsReel(1);
+    else advanceFsReel(-1);
+  };
+
+  window.toggleFsrHeart = function () {
+    const card = _fsr.cards[_fsr.cardIdx];
+    if (!card || card.isCelebration) return;
+    const sp = ensureSparkState();
+    if (sp.likedReels[card.uid]) {
+      delete sp.likedReels[card.uid];
+    } else {
+      sp.likedReels[card.uid] = true;
+      sp.xp = (sp.xp || 0) + 3;
+      playSparkTone("good");
+      showSparkToast("❤️ बढ़िया! अच्छे से समझ आया (+3 XP)");
+    }
+    if (typeof saveState === "function") saveState();
+    renderFullScreenReel("none");
+  };
+
+  window.toggleFsrSave = function () {
+    const card = _fsr.cards[_fsr.cardIdx];
+    if (!card || card.isCelebration) return;
+    const sp = ensureSparkState();
+    const existIdx = sp.savedReels.findIndex(x => x.uid === card.uid);
+    if (existIdx !== -1) {
+      sp.savedReels.splice(existIdx, 1);
+      showSparkToast("🔖 सेव सूची से हटाया गया");
+    } else {
+      sp.savedReels.unshift(Object.assign({}, card));
+      if (sp.savedReels.length > 60) sp.savedReels.pop();
+      showSparkToast("🔖 'सेव किए गए' में सुरक्षित हो गया!");
+    }
+    if (typeof saveState === "function") saveState();
+    renderFullScreenReel("none");
+  };
+
+  window.toggleFsrVoice = function () {
+    const sp = ensureSparkState();
+    sp.reelsVoiceOn = !sp.reelsVoiceOn;
+    if (typeof saveState === "function") saveState();
+    if (!sp.reelsVoiceOn) {
+      if (typeof stopUniversalSpeech === "function") stopUniversalSpeech();
+      showSparkToast("🔇 ऑटो-आवाज़ बंद");
+    } else {
+      showSparkToast("🔊 ऑटो-आवाज़ चालू");
+      scheduleReelAutoSpeak(!!_fsr.answeredMap[_fsr.cardIdx], _fsr.answeredMap[_fsr.cardIdx] ? _fsr.answeredMap[_fsr.cardIdx].isCorrect : false);
+    }
+    renderFullScreenReel("none");
+  };
+
+  window.toggleFsrMusic = function () {
+    const sp = ensureSparkState();
+    sp.reelsMusicOn = !sp.reelsMusicOn;
+    if (typeof saveState === "function") saveState();
+    if (sp.reelsMusicOn) {
+      startCinematicMusic();
+      showSparkToast("🎵 प्रेरक बैकग्राउंड संगीत चालू");
+    } else {
+      stopCinematicMusic();
+      showSparkToast("🔇 बैकग्राउंड संगीत बंद");
+    }
+    renderFullScreenReel("none");
+  };
+
+  function renderFullScreenReel(animDir) {
+    const ov = document.getElementById("fsReelsOverlay");
+    if (!ov) return;
+    const sp = ensureSparkState();
+    const card = _fsr.cards[_fsr.cardIdx];
+    if (!card) return;
+
+    const grad = REEL_GRADIENTS[(_fsr.chapIdx * 3 + _fsr.cardIdx) % REEL_GRADIENTS.length];
+    const chObj = _fsr.chapters[_fsr.chapIdx] || { chapNo: 1, shortTitle: "" };
+    const totalPlayable = Math.max(1, _fsr.chapTotal);
+    const pct = card.isCelebration ? 100 : Math.min(100, Math.round(((_fsr.cardIdx + (_fsr.answeredMap[_fsr.cardIdx] ? 1 : 0)) / totalPlayable) * 100));
+
+    const ansState = _fsr.answeredMap[_fsr.cardIdx] || null;
+    const isLiked = !!sp.likedReels[card.uid];
+    const isSaved = sp.savedReels.some(x => x.uid === card.uid);
+    const optTags = ["अ", "ब", "स", "द"];
+
+    let bodyHTML = "";
+    if (card.isCelebration) {
+      const acc = _fsr.chapTotal ? Math.round((_fsr.chapCorrect / _fsr.chapTotal) * 100) : 100;
+      const hasNext = (_fsr.chapIdx + 1 < _fsr.chapters.length);
+      const nextCh = hasNext ? _fsr.chapters[_fsr.chapIdx + 1] : null;
+      bodyHTML = `
+        <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:10px 4px;">
+          <div style="font-size:56px;line-height:1;">🎉🏆🔥</div>
+          <span class="badge badge-green" style="margin-top:12px;">अध्याय ${card.chapNo} पूरा हुआ!</span>
+          <h2 style="font-size:22px;font-weight:900;color:#fde047;margin-top:10px;line-height:1.4;">${esc(card.chapTitle)}</h2>
+          <div style="margin-top:14px;padding:14px 18px;border-radius:16px;background:rgba(5,10,24,0.72);border:1.5px solid rgba(52,211,153,0.6);width:100%;">
+            <div style="font-size:26px;font-weight:900;color:#6ee7b7;">${_fsr.chapCorrect} / ${_fsr.chapTotal} सही (${acc}%)</div>
+            <div style="font-size:13px;color:#e2e8f0;margin-top:6px;">🔥 वर्तमान स्ट्रीक: <strong>${sp.streak || 0} दिन</strong> • कुल XP: <strong>${sp.xp || 0}</strong></div>
+          </div>
+          <div class="fsr-swipe-cue" style="width:100%;margin-top:22px;">
+            ${hasNext ? ("⬆️ अध्याय " + nextCh.chapNo + " (" + esc(nextCh.shortTitle) + ") के लिए ऊपर स्वाइप करें") : "⬆️ पूरी किताब पूर्ण! अध्याय 1 से दोबारा अभ्यास के लिए ऊपर स्वाइप करें"}
+          </div>
+        </div>
+      `;
+    } else {
+      bodyHTML = `
+        <div>
+          <div class="fsr-meta-tags">
+            <span class="badge badge-amber">${esc(card.kind)} • ${card.marks} अंक</span>
+            <span class="badge">प्रश्न ${_fsr.cardIdx + 1} / ${_fsr.chapTotal}</span>
+          </div>
+          <div class="fsr-q-box">${esc(card.q)}</div>
+          <div class="fsr-opts">
+            ${(card.opts || []).map((opt, oi) => {
+              let cls = "fsr-opt" + (card.isBig ? " big-opt" : "");
+              let mark = "";
+              if (ansState) {
+                if (oi === card.ansIdx) { cls += " ok"; mark = " ✅"; }
+                else if (oi === ansState.pickedIdx) { cls += " bad"; mark = " ❌"; }
+              }
+              return `
+                <button type="button" class="${cls}" onclick="pickFsReelOption(${oi})" ${ansState ? 'disabled' : ''}>
+                  <strong style="color:#fde047;margin-right:5px;">(${optTags[oi] || (oi + 1)})</strong> ${esc(opt)}${mark}
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          ${ansState ? `
+            <div class="fsr-explain">
+              <div style="font-weight:900;font-size:14px;color:${ansState.isCorrect ? '#6ee7b7' : '#fca5a5'};margin-bottom:5px;">
+                ${ansState.isCorrect ? '✅ बिल्कुल सही! (+10 XP)' : '💡 सही उत्तर समझें (+4 XP): ' + esc(card.ansText)}
+              </div>
+              <div><strong>📖 क्यों सही है:</strong> ${esc(card.explain)}</div>
+            </div>
+          ` : ""}
+        </div>
+
+        <div>
+          ${ansState
+            ? `<div class="fsr-swipe-cue">⬆️ अगले प्रश्न के लिए ऊपर स्वाइप करें</div>`
+            : `<div class="fsr-lock-cue">👇 सही या गलत — पहले एक विकल्प चुनें, फिर ऊपर स्वाइप करें</div>`
+          }
+        </div>
+      `;
+    }
+
+    ov.style.background = grad;
+    ov.innerHTML = `
+      <div class="fsr-top-bar">
+        <button type="button" class="fsr-close-btn" onclick="closeFullScreenReels()" title="बंद करें">✕</button>
+        <button type="button" class="fsr-chap-pill" onclick="openFsrChapterPicker()">
+          <span>${_fsr.bookIcon} ${esc(_fsr.bookName)} • अध्याय ${chObj.chapNo}/${_fsr.chapters.length} ▾</span>
+        </button>
+        <span class="sp-pill fire" style="padding:5px 9px;font-size:11.5px;">🔥 ${sp.streak || 0}</span>
+      </div>
+      <div class="fsr-prog-line"><div class="fsr-prog-fill" style="width:${pct}%"></div></div>
+
+      <div class="fsr-stage" ontouchstart="onFsrTouchStart(event)" ontouchend="onFsrTouchEnd(event)" onwheel="onFsrWheel(event)">
+        <div id="fsrSlideBody" class="fsr-slide ${animDir === 'up' ? 'anim-up' : (animDir === 'down' ? 'anim-down' : '')}">
+          ${bodyHTML}
+        </div>
+
+        ${!card.isCelebration ? `
+          <div class="fsr-rail">
+            <button type="button" class="fsr-rail-btn ${isLiked ? 'liked' : ''}" onclick="toggleFsrHeart()">
+              <div class="fsr-rail-ico">${isLiked ? '❤️' : '🤍'}</div>
+              <span class="fsr-rail-lbl">समझ आया</span>
+            </button>
+            <button type="button" class="fsr-rail-btn ${isSaved ? 'active-on' : ''}" onclick="toggleFsrSave()">
+              <div class="fsr-rail-ico">🔖</div>
+              <span class="fsr-rail-lbl">${isSaved ? 'सेव है' : 'सेव करें'}</span>
+            </button>
+            <button type="button" class="fsr-rail-btn ${sp.reelsVoiceOn ? 'active-on' : ''}" onclick="toggleFsrVoice()">
+              <div class="fsr-rail-ico">${sp.reelsVoiceOn ? '🔊' : '🔇'}</div>
+              <span class="fsr-rail-lbl">${sp.reelsVoiceOn ? 'आवाज़ ON' : 'आवाज़ OFF'}</span>
+            </button>
+            <button type="button" class="fsr-rail-btn ${sp.reelsMusicOn ? 'active-on' : ''}" onclick="toggleFsrMusic()">
+              <div class="fsr-rail-ico">${sp.reelsMusicOn ? '🎵' : '🔕'}</div>
+              <span class="fsr-rail-lbl">${sp.reelsMusicOn ? 'संगीत ON' : 'संगीत OFF'}</span>
+            </button>
+          </div>
+        ` : ""}
+      </div>
+    `;
+
+    if (animDir === "up" || animDir === "down") {
+      requestAnimationFrame(() => {
+        const s = document.getElementById("fsrSlideBody");
+        if (s) s.classList.remove("anim-up", "anim-down");
+      });
+    }
+  }
+
+  // Keyboard Up/Down support for PC / Landscape mode
+  if (!window._aasheneeFsrKeyBound) {
+    window._aasheneeFsrKeyBound = true;
+    window.addEventListener("keydown", (e) => {
+      if (!_fsr.open) return;
+      if (e.key === "ArrowDown" || e.key === "PageDown") { e.preventDefault(); advanceFsReel(1); }
+      else if (e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); advanceFsReel(-1); }
+      else if (e.key === "Escape") { window.closeFullScreenReels(); }
+    });
+  }
+
+  // =========================================================================
+  // 6. 60-SECOND RAPID FIRE, WEAK FIXER, WEEKLY CARD & TIMER GUIDE (INTACT!)
+  // =========================================================================
+  let _cachedRapidPool = null;
   function buildAllRapidQuestions() {
     if (_cachedRapidPool && _cachedRapidPool.length) return _cachedRapidPool;
     const pool = [];
     let qid = 1;
-
-    // 1. Existing quiz_bank
     if (typeof APP_DATA !== "undefined" && Array.isArray(APP_DATA.quiz_bank)) {
       APP_DATA.quiz_bank.forEach(q => {
         if (q && Array.isArray(q.opts) && q.opts.length === 4) {
           const sk = q.sub === "इतिहास" ? "hist" : (q.sub === "राजनीति" ? "pol" : "geo");
-          pool.push({
-            id: "rf_qb_" + (qid++), sub: sk, subLabel: q.sub || "भूगोल",
-            q: q.q, opts: q.opts.slice(), ans: q.ans, exp: "सही उत्तर: " + q.opts[q.ans]
-          });
+          pool.push({ id: "rf_qb_" + (qid++), sub: sk, subLabel: q.sub || "भूगोल", q: q.q, opts: q.opts.slice(), ans: q.ans, exp: "सही उत्तर: " + q.opts[q.ans] });
         }
       });
     }
-
-    // 2. All 10 papers' MCQs in EXAMS_2026_DATA
     if (typeof EXAMS_2026_DATA !== "undefined" && Array.isArray(EXAMS_2026_DATA.papers)) {
       const sn = { geo: "भूगोल", hist: "इतिहास", pol: "राजनीति", hin: "हिंदी", eng: "अंग्रेज़ी" };
       EXAMS_2026_DATA.papers.forEach(p => {
         (p.mcqs || []).forEach(m => {
           if (m && Array.isArray(m.opts) && m.opts.length === 4) {
-            pool.push({
-              id: "rf_ex_" + (qid++), sub: p.subId || "geo", subLabel: sn[p.subId] || "बोर्ड",
-              q: m.q, opts: m.opts.slice(), ans: m.ans, exp: "सही उत्तर: " + m.opts[m.ans]
-            });
+            pool.push({ id: "rf_ex_" + (qid++), sub: p.subId || "geo", subLabel: sn[p.subId] || "बोर्ड", q: m.q, opts: m.opts.slice(), ans: m.ans, exp: "सही उत्तर: " + m.opts[m.ans] });
           }
         });
       });
     }
-
-    // 3. Computer Course 60 MCQs
     if (window.AASHENEE_COMPUTER_DATA && Array.isArray(window.AASHENEE_COMPUTER_DATA.quizBank)) {
       window.AASHENEE_COMPUTER_DATA.quizBank.forEach(cq => {
-        pool.push({
-          id: "rf_cp_" + (qid++), sub: "comp", subLabel: "कंप्यूटर",
-          q: cq.qHi, opts: cq.opts.slice(), ans: cq.ans, exp: cq.expHi
-        });
+        pool.push({ id: "rf_cp_" + (qid++), sub: "comp", subLabel: "कंप्यूटर", q: cq.qHi, opts: cq.opts.slice(), ans: cq.ans, exp: cq.expHi });
       });
     }
-
     _cachedRapidPool = pool;
     return _cachedRapidPool;
   }
@@ -510,51 +1153,20 @@
     return a;
   }
 
-  // 5. Module Local Session State
   let sparkTab = "reels"; // "reels" | "rapid" | "weak" | "weekly" | "timer"
-  let reelFilter = "all";
-  let reelList = [];
-  let reelIdx = 0;
-  let reelRevealed = false;
-  let reelTouchStartY = 0;
-
-  let rfState = null; // Active 60s Rapid Fire session
+  let rfState = null;
   let rfTimerId = null;
-
-  let weakFixCur = null; // Active single weak question fix card
+  let weakFixCur = null;
   let weakFixAnswered = false;
   let weakFixPicked = -1;
 
   function clearRapidTimer() {
-    if (rfTimerId) {
-      clearInterval(rfTimerId);
-      rfTimerId = null;
-    }
+    if (rfTimerId) { clearInterval(rfTimerId); rfTimerId = null; }
   }
 
-  function prepareReelFeed(filterKey, onlySaved) {
-    const sp = ensureSparkState();
-    const all = buildAllStudyReels();
-    let filtered = all;
-    if (onlySaved) {
-      filtered = all.filter(r => sp.bookmarkedReels[r.id]);
-    } else if (filterKey && filterKey !== "all") {
-      filtered = all.filter(r => r.sub === filterKey);
-    }
-    if (!filtered.length) filtered = all;
-    // Prioritize unmastered reels first for better learning
-    const unmastered = shuffleArr(filtered.filter(r => !sp.masteredReels[r.id]));
-    const mastered = shuffleArr(filtered.filter(r => sp.masteredReels[r.id]));
-    reelList = unmastered.concat(mastered);
-    reelIdx = 0;
-    reelRevealed = false;
-  }
-
-  // 6. Exposed Safe Interactive Handlers
   window.openStudySparkTab = function (tabName) {
     clearRapidTimer();
     sparkTab = tabName || "reels";
-    if (sparkTab === "reels" && !reelList.length) prepareReelFeed(reelFilter, false);
     if (sparkTab === "weak") loadNextWeakFixQuestion();
     if (typeof goRoot === "function") goRoot("study_spark");
   };
@@ -562,110 +1174,19 @@
   window.setStudySparkTab = function (tabName) {
     clearRapidTimer();
     sparkTab = tabName || "reels";
-    if (sparkTab === "reels" && !reelList.length) prepareReelFeed(reelFilter, false);
     if (sparkTab === "weak") loadNextWeakFixQuestion();
     if (typeof renderApp === "function") renderApp();
   };
 
-  window.setSparkReelFilter = function (fKey) {
-    reelFilter = fKey || "all";
-    prepareReelFeed(reelFilter, fKey === "saved");
-    renderApp();
-  };
-
-  window.revealSparkReel = function () {
-    reelRevealed = !reelRevealed;
-    renderApp();
-  };
-
-  window.stepSparkReel = function (dir) {
-    if (!reelList.length) prepareReelFeed(reelFilter, reelFilter === "saved");
-    if (!reelList.length) return;
-    if (dir > 0) {
-      awardSparkActivity(5, "reel");
-      reelIdx = (reelIdx + 1) % reelList.length;
-    } else {
-      reelIdx = (reelIdx - 1 + reelList.length) % reelList.length;
-    }
-    reelRevealed = false;
-    renderApp();
-  };
-
-  window.toggleReelMastered = function (rid) {
-    const sp = ensureSparkState();
-    const nowOn = !sp.masteredReels[rid];
-    if (nowOn) {
-      sp.masteredReels[rid] = true;
-      awardSparkActivity(8, "reel");
-      playSparkTone("good");
-      showSparkToast("❤️ याद हो गया! +8 XP");
-      // Smoothly move to next reel after marking mastered
-      if (reelList.length > 1) {
-        reelIdx = (reelIdx + 1) % reelList.length;
-        reelRevealed = false;
-      }
-    } else {
-      delete sp.masteredReels[rid];
-      if (typeof saveState === "function") saveState();
-    }
-    renderApp();
-  };
-
-  window.toggleReelBookmark = function (rid) {
-    const sp = ensureSparkState();
-    if (sp.bookmarkedReels[rid]) {
-      delete sp.bookmarkedReels[rid];
-      showSparkToast("🔖 बुकमार्क से हटाया गया");
-    } else {
-      sp.bookmarkedReels[rid] = true;
-      showSparkToast("🔖 'दोबारा पढ़ें' सूची में सेव किया गया");
-    }
-    if (typeof saveState === "function") saveState();
-    renderApp();
-  };
-
-  window.speakCurrentSparkReel = function () {
-    const r = reelList[reelIdx];
-    if (!r || typeof speakTextUniversal !== "function") return;
-    speakTextUniversal(r.front + "\n" + r.back, "स्टडी रील", null);
-  };
-
-  window.onReelTouchStart = function (ev) {
-    if (ev && ev.touches && ev.touches.length === 1) {
-      reelTouchStartY = ev.touches[0].clientY;
-    }
-  };
-
-  window.onReelTouchEnd = function (ev) {
-    if (!ev || !ev.changedTouches || !ev.changedTouches.length) return;
-    const dy = reelTouchStartY - ev.changedTouches[0].clientY;
-    if (dy > 48) {
-      window.stepSparkReel(1); // Swipe Up = Next Reel!
-    } else if (dy < -48) {
-      window.stepSparkReel(-1); // Swipe Down = Prev Reel!
-    }
-  };
-
-  // --- Rapid Fire 60-Second Game Handlers ---
   window.startRapidFireGame = function (subFilter) {
     clearRapidTimer();
     const all = buildAllRapidQuestions();
     const filtered = (subFilter && subFilter !== "all") ? all.filter(q => q.sub === subFilter) : all;
     const deck = shuffleArr(filtered.length >= 4 ? filtered : all);
     rfState = {
-      subFilter: subFilter || "all",
-      deck: deck,
-      idx: 0,
-      secsLeft: 60,
-      lives: 3,
-      score: 0,
-      combo: 0,
-      maxCombo: 0,
-      correctCnt: 0,
-      wrongCnt: 0,
-      feedback: "",
-      feedbackGood: true,
-      done: false
+      subFilter: subFilter || "all", deck: deck, idx: 0, secsLeft: 60, lives: 3,
+      score: 0, combo: 0, maxCombo: 0, correctCnt: 0, wrongCnt: 0,
+      feedback: "", feedbackGood: true, done: false
     };
     sparkTab = "rapid";
     renderApp();
@@ -678,9 +1199,7 @@
         tEl.textContent = rfState.secsLeft + "s";
         if (rfState.secsLeft <= 10) tEl.classList.add("urgent");
       }
-      if (rfState.secsLeft <= 0) {
-        finishRapidFireGame("समय पूरा हुआ!");
-      }
+      if (rfState.secsLeft <= 0) finishRapidFireGame("समय पूरा हुआ!");
     }, 1000);
   };
 
@@ -706,7 +1225,6 @@
     if (!rfState || rfState.done) return;
     const q = rfState.deck[rfState.idx];
     if (!q) { finishRapidFireGame("सभी प्रश्न पूरे!"); return; }
-
     const sp = ensureSparkState();
     if (optIdx === q.ans) {
       rfState.combo += 1;
@@ -725,27 +1243,18 @@
       rfState.feedback = "❌ गलत! सही उत्तर: " + q.opts[q.ans];
       rfState.feedbackGood = false;
       playSparkTone("wrong");
-      // Add to weak pool so Daily Goal #3 helps fix it!
       if (!sp.weakPool.some(w => w.id === q.id)) {
         sp.weakPool.unshift({ id: q.id, subLabel: q.subLabel, q: q.q, opts: q.opts, ans: q.ans, exp: q.exp });
         if (sp.weakPool.length > 30) sp.weakPool.pop();
         if (typeof saveState === "function") saveState();
       }
-      if (rfState.lives <= 0) {
-        finishRapidFireGame("तीनों जीवन-रेखा समाप्त हुईं");
-        return;
-      }
+      if (rfState.lives <= 0) { finishRapidFireGame("तीनों जीवन-रेखा समाप्त हुईं"); return; }
     }
-
     rfState.idx += 1;
-    if (rfState.idx >= rfState.deck.length) {
-      rfState.deck = shuffleArr(rfState.deck);
-      rfState.idx = 0;
-    }
+    if (rfState.idx >= rfState.deck.length) { rfState.deck = shuffleArr(rfState.deck); rfState.idx = 0; }
     renderApp();
   };
 
-  // --- Daily Goal #3: Weak Question Fixer ---
   function loadNextWeakFixQuestion() {
     const sp = ensureSparkState();
     weakFixAnswered = false;
@@ -765,24 +1274,18 @@
     weakFixPicked = optIdx;
     const sp = ensureSparkState();
     if (optIdx === weakFixCur.ans) {
-      if (weakFixCur.fromWeak) {
-        sp.weakPool = sp.weakPool.filter(w => w.id !== weakFixCur.id);
-      }
+      if (weakFixCur.fromWeak) sp.weakPool = sp.weakPool.filter(w => w.id !== weakFixCur.id);
       awardSparkActivity(20, "weak");
       playSparkTone("good");
-      showSparkToast("🎯 शाबाश! प्रश्न सुधर गया! +20 XP");
+      showSparkToast("🎯 शाबाश! अच्छी समझ बनी! +20 XP");
     } else {
       playSparkTone("wrong");
     }
     renderApp();
   };
 
-  window.nextWeakFixCard = function () {
-    loadNextWeakFixQuestion();
-    renderApp();
-  };
+  window.nextWeakFixCard = function () { loadNextWeakFixQuestion(); renderApp(); };
 
-  // --- Weekly Achievement HD PNG Card (with Student Photo & Golden DSM Seal) ---
   function getWeeklyStatsSummary() {
     const sp = ensureSparkState();
     const today = new Date();
@@ -798,8 +1301,8 @@
         weekXp += (rec.xp || 0);
       }
     }
-    const masteredCnt = Object.keys(sp.masteredReels || {}).length;
-    return { activeDays, weekReels, weekRapid, weekXp, masteredCnt };
+    const likedCnt = Object.keys(sp.likedReels || {}).length;
+    return { activeDays, weekReels, weekRapid, weekXp, likedCnt };
   }
 
   window.exportWeeklySparkCardHD = async function (doShare) {
@@ -818,7 +1321,6 @@
       const im = new Image(); im.crossOrigin = "anonymous";
       im.onload = () => res(im); im.onerror = () => res(null); im.src = src;
     }));
-
     const [logoImg, photoImg, sealImg] = await Promise.all([
       loadImg(typeof AASHENEE_LOGO_URI !== "undefined" ? AASHENEE_LOGO_URI : "./icon-192.png"),
       loadImg(stu.photo),
@@ -833,7 +1335,6 @@
     const bg = ctx.createLinearGradient(0, 0, W, H);
     bg.addColorStop(0, "#120a2e"); bg.addColorStop(0.5, "#0b1e3f"); bg.addColorStop(1, "#241404");
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-
     ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 10; ctx.strokeRect(26, 26, W - 52, H - 52);
     ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3; ctx.strokeRect(42, 42, W - 84, H - 84);
 
@@ -846,7 +1347,6 @@
     ctx.fillStyle = "#7dd3fc"; ctx.font = "bold 20px sans-serif";
     ctx.fillText("दिनांक: " + new Date().toLocaleDateString("hi-IN") + "  •  लक्ष्य: बोर्ड परीक्षा 2027", W / 2 + 20, 190);
 
-    // Circular Student Portrait
     const cx = W / 2, cy = 326, r = 92;
     ctx.beginPath(); ctx.arc(cx, cy, r + 7, 0, Math.PI * 2); ctx.fillStyle = "#fbbf24"; ctx.fill();
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = "#081226"; ctx.fill();
@@ -864,10 +1364,9 @@
     ctx.fillStyle = "#cbd5e1"; ctx.font = "bold 19px sans-serif";
     ctx.fillText(stu.school, W / 2, 550);
 
-    // 4 Stat Cards (2x2)
     const stats = [
       ["🔥 वर्तमान पढ़ाई स्ट्रीक", (sp.streak || 0) + " दिन", "सर्वश्रेष्ठ: " + (sp.bestStreak || 0) + " दिन • 🛡️ " + (sp.shields || 0), "#f97316"],
-      ["📱 इस सप्ताह स्टडी रील्स", String(wk.weekReels), "कुल याद किए तथ्य: " + wk.masteredCnt, "#38bdf8"],
+      ["🎬 इस सप्ताह स्टडी रील्स", String(wk.weekReels), "❤️ समझ आए तथ्य: " + wk.likedCnt, "#38bdf8"],
       ["⚡ रैपिड फ़ायर सर्वश्रेष्ठ", String(sp.rapidBestScore || 0) + " अंक", "इस सप्ताह खेल: " + wk.weekRapid, "#a78bfa"],
       ["📅 इस सप्ताह सक्रिय दिन", wk.activeDays + " / 7 दिन", "सप्ताह में अर्जित XP: +" + wk.weekXp, "#10b981"]
     ];
@@ -882,32 +1381,24 @@
       ctx.fillStyle = "#e2e8f0"; ctx.font = "bold 17px sans-serif"; ctx.fillText(s[2], bx + bw / 2, by + 130);
     });
 
-    // Founder Seal & Signature
     if (typeof drawFounderSignatureBlockCanvas === "function") {
       drawFounderSignatureBlockCanvas(ctx, W / 2, 976, sealImg, false);
     }
 
     ctx.textAlign = "center"; ctx.fillStyle = "#94a3b8"; ctx.font = "bold 15px sans-serif";
-    ctx.fillText("AASHENEE Study Spark • रोज़ 15 मिनट स्मार्ट पढ़ाई से बोर्ड परीक्षा में 95% का सफ़र!", W / 2, H - 56);
+    ctx.fillText("AASHENEE Study Spark • रोज़ 15 मिनट समझकर पढ़ने से बोर्ड परीक्षा में 95% का सफ़र!", W / 2, H - 56);
 
     if (typeof shareOrDownloadCanvas === "function") {
-      shareOrDownloadCanvas(
-        cv,
-        "AASHENEE_Weekly_Report_" + stu.name.replace(/\s+/g, "_") + ".png",
+      shareOrDownloadCanvas(cv, "AASHENEE_Weekly_Report_" + stu.name.replace(/\s+/g, "_") + ".png",
         "🔥 साप्ताहिक पढ़ाई रिपोर्ट — " + stu.name,
         stu.name + " की साप्ताहिक पढ़ाई स्ट्रीक: " + (sp.streak || 0) + " दिन • स्तर: " + lv.cur.name + "!",
-        "spWeeklyMsg",
-        doShare
-      );
+        "spWeeklyMsg", doShare);
     } else {
-      const a = document.createElement("a");
-      a.download = "AASHENEE_Weekly_Report.png";
-      a.href = cv.toDataURL("image/png");
-      a.click();
+      const a = document.createElement("a"); a.download = "AASHENEE_Weekly_Report.png"; a.href = cv.toDataURL("image/png"); a.click();
     }
   };
 
-  // 7. Render Home Dashboard Compact Widget ("आज के केवल 3 छोटे काम + स्ट्रीक")
+  // 7. Home Dashboard Compact Widget (1-tap direct Full-Screen Reels Launch + 3 Daily Goals)
   function renderHomeSparkWidget() {
     const sp = ensureSparkState();
     const lv = getLevelInfo(sp.xp || 0);
@@ -924,7 +1415,7 @@
             <span class="sp-pill">🛡️ ${sp.shields || 0} कवच</span>
             <span class="sp-pill lvl">${lv.cur.icon} ${esc(lv.cur.name)} (${sp.xp || 0} XP)</span>
           </div>
-          <button type="button" class="btn btn-amber" style="padding:5px 11px;font-size:12px;" onclick="openStudySparkTab('reels')">📱 स्टडी रील्स खोलें →</button>
+          <button type="button" class="btn btn-amber" style="padding:5px 11px;font-size:12px;" onclick="openStudySparkTab('reels')">🎬 फुल-स्क्रीन रील्स खोलें →</button>
         </div>
 
         <div class="flex-between" style="margin-bottom:8px;">
@@ -935,8 +1426,8 @@
         <div class="sp-tasks-grid">
           <button type="button" class="sp-task-btn ${t1Done ? 'done' : ''}" onclick="openStudySparkTab('reels')">
             <div>
-              <div style="font-size:13px;font-weight:800;">📱 5 स्टडी रील्स देखें</div>
-              <div style="font-size:11.5px;color:#94a3b8;">प्रगति: ${Math.min(5, sp.todayReels)} / 5 कार्ड</div>
+              <div style="font-size:13px;font-weight:800;">🎬 5 स्टडी रील्स समझें</div>
+              <div style="font-size:11.5px;color:#94a3b8;">प्रगति: ${Math.min(5, sp.todayReels)} / 5 प्रश्न</div>
             </div>
             <span style="font-size:18px;">${t1Done ? '✅' : '▶️'}</span>
           </button>
@@ -961,7 +1452,7 @@
     `;
   }
 
-  // 8. Main Study Spark View (5 Tabs: Reels | Rapid Fire | Weak Fixer | Weekly Card | Timer Guide)
+  // 8. Study Spark Hub View (Book Picker for Full-Screen Reels + Rapid Fire + Weak + Weekly + Timer)
   function viewStudySparkHub() {
     const sp = ensureSparkState();
     const lv = getLevelInfo(sp.xp || 0);
@@ -972,60 +1463,41 @@
     let tabBody = "";
 
     if (sparkTab === "reels") {
-      if (!reelList.length) prepareReelFeed(reelFilter, reelFilter === "saved");
-      const r = reelList[reelIdx] || { id: "empty", subLabel: "📚", tag: "", front: "सभी कार्ड तैयार हैं", back: "अगला विषय चुनें", hint: "" };
-      const grad = REEL_GRADIENTS[reelIdx % REEL_GRADIENTS.length];
-      const isMastered = !!sp.masteredReels[r.id];
-      const isSaved = !!sp.bookmarkedReels[r.id];
-      const filters = [
-        ["all", "✨ सभी विषय"], ["geo", "🌍 भूगोल"], ["hist", "🏛️ इतिहास"],
-        ["pol", "⚖️ राजनीति"], ["hin", "📖 हिंदी"], ["eng", "🔤 अंग्रेज़ी"],
-        ["comp", "💻 कंप्यूटर"], ["saved", "🔖 दोबारा पढ़ें"]
-      ];
-
       tabBody = `
-        <div class="flex-row mb-12" style="gap:6px;overflow-x:auto;padding-bottom:4px;">
-          ${filters.map(([k, lbl]) => `
-            <button type="button" class="btn ${reelFilter === k ? 'btn-amber' : ''}" style="padding:5px 10px;font-size:12px;white-space:nowrap;" onclick="setSparkReelFilter('${k}')">${lbl}</button>
-          `).join("")}
+        <div class="card mb-12" style="border:1.5px solid rgba(251,191,36,0.55);background:linear-gradient(135deg,#181036,#0c1d3d);">
+          <div style="font-size:15px;font-weight:900;color:#fde047;">🎬 किताब चुनें — फुल-स्क्रीन स्वाइप-अप स्टडी रील्स तुरंत शुरू होंगी!</div>
+          <p style="font-size:12.8px;color:#cbd5e1;margin-top:5px;line-height:1.55;">
+            अध्याय 1 से अंतिम अध्याय तक पूरे पाठ के घुमा-फिरा कर प्रश्न (सही विकल्प, खाली स्थान, सत्य/असत्य, सही जोड़ी, एक वाक्य व 2–4 अंक प्रश्न) अपने-आप बोलकर पूछे जाएँगे, साथ में हल्का प्रेरक बैकग्राउंड संगीत चलेगा। उत्तर चुनने के बाद ऊपर स्वाइप करके अगली रील पर जाएँ।
+          </p>
         </div>
 
-        <div class="sp-reel-shell" style="background:${grad};" ontouchstart="onReelTouchStart(event)" ontouchend="onReelTouchEnd(event)">
-          <div class="flex-between">
-            <span class="badge badge-amber">${esc(r.subLabel)} • ${esc(r.tag)}</span>
-            <span style="font-size:12px;font-weight:800;color:#e2e8f0;">रील ${reelIdx + 1} / ${reelList.length}</span>
-          </div>
+        <div class="grid-cards">
+          ${REEL_BOOKS.map(b => {
+            const prog = sp.bookProgress[b.id];
+            const resumeCh = (prog && typeof prog.chapIdx === "number") ? (prog.chapIdx + 1) : 1;
+            return `
+              <button type="button" class="card card-click" style="border:1.5px solid rgba(56,189,248,0.45);" onclick="launchFullScreenBookReels('${b.id}')">
+                <div class="flex-between mb-12">
+                  <span style="font-size:28px;">${b.icon}</span>
+                  <span class="badge badge-amber">अध्याय ${resumeCh} से चालू</span>
+                </div>
+                <div class="card-title">${esc(b.name)}</div>
+                <div class="card-desc">${esc(b.sub)}</div>
+                <div style="margin-top:10px;font-size:12.5px;color:#6ee7b7;font-weight:800;">▶️ फुल-स्क्रीन रील्स + ऑटो-आवाज़ शुरू करें</div>
+              </button>
+            `;
+          }).join("")}
 
-          <div class="sp-reel-card-body" onclick="revealSparkReel()" style="cursor:pointer;">
-            <div style="font-size:12px;color:#bae6fd;font-weight:700;margin-bottom:8px;">📌 ${esc(r.hint || "30 सेकंड स्मार्ट तथ्य")}</div>
-            <div style="font-size:20px;font-weight:900;line-height:1.5;color:#ffffff;white-space:pre-line;">
-              ${esc(r.front)}
+          <button type="button" class="card card-click" style="border:1.5px solid rgba(251,191,36,0.55);" onclick="launchFullScreenBookReels('saved')">
+            <div class="flex-between mb-12">
+              <span style="font-size:28px;">🔖</span>
+              <span class="badge badge-green">${sp.savedReels.length} सेव</span>
             </div>
-
-            ${reelRevealed ? `
-              <div class="sp-reel-ans-box" style="white-space:pre-line;">
-                <strong style="color:#6ee7b7;">💡 सही उत्तर / मुख्य सार:</strong><br>${esc(r.back)}
-              </div>
-            ` : `
-              <div style="margin-top:18px;display:inline-block;padding:8px 14px;border-radius:10px;background:rgba(255,255,255,0.14);font-size:13px;font-weight:800;color:#fde68a;">
-                👆 उत्तर देखने के लिए कार्ड पर टैप करें
-              </div>
-            `}
-          </div>
-
-          <div class="sp-reel-actions">
-            <div class="flex-row" style="gap:6px;">
-              <button type="button" class="btn ${isMastered ? 'btn-green' : ''}" style="padding:6px 10px;font-size:12.5px;" onclick="toggleReelMastered('${r.id}')">${isMastered ? '❤️ याद हो गया' : '🤍 याद हुआ'}</button>
-              <button type="button" class="btn ${isSaved ? 'btn-amber' : ''}" style="padding:6px 10px;font-size:12.5px;" onclick="toggleReelBookmark('${r.id}')">${isSaved ? '🔖 सेव है' : '🔖 बाद में'}</button>
-              <button type="button" class="btn btn-primary" style="padding:6px 10px;font-size:12.5px;" onclick="speakCurrentSparkReel()">🔊 सुनें</button>
-            </div>
-            <div class="flex-row" style="gap:6px;">
-              <button type="button" class="btn" style="padding:6px 10px;font-size:12.5px;" onclick="stepSparkReel(-1)">⬆️ पिछली</button>
-              <button type="button" class="btn btn-amber" style="padding:6px 12px;font-size:12.5px;" onclick="stepSparkReel(1)">⬇️ अगली रील</button>
-            </div>
-          </div>
+            <div class="card-title">मेरी सेव की गई रील्स</div>
+            <div class="card-desc">जिन प्रश्नों को आपने 🔖 सेव किया है, उन्हें फुल-स्क्रीन में दोबारा समझें।</div>
+            <div style="margin-top:10px;font-size:12.5px;color:#fde68a;font-weight:800;">▶️ सेव रील्स खोलें</div>
+          </button>
         </div>
-        <div style="text-align:center;font-size:12px;color:#94a3b8;margin-top:8px;">👆 उँगली से ऊपर स्वाइप करें या 'अगली रील' दबाएँ • आज की रील्स: <strong>${sp.todayReels}</strong> (लक्ष्य: 5)</div>
       `;
     } else if (sparkTab === "rapid") {
       if (!rfState) {
@@ -1034,7 +1506,7 @@
             <div style="font-size:44px;">⚡🎮🔥</div>
             <h2 style="color:#fde047;margin-top:6px;">60-सेकंड रैपिड फ़ायर चैलेंज</h2>
             <p style="font-size:13.5px;color:#cbd5e1;margin-top:6px;line-height:1.6;">
-              आपके पास <strong>60 सेकंड</strong> और <strong>3 जीवन-रेखा (❤️❤️❤️)</strong> हैं। लगातार सही जवाब देने पर <strong>2x, 3x और 5x कॉम्बो स्कोर</strong> मिलेगा! गलत सवाल अपने-आप सुधार बॉक्स में सेव हो जाएँगे।
+              आपके पास <strong>60 सेकंड</strong> और <strong>3 जीवन-रेखा (❤️❤️❤️)</strong> हैं। लगातार सही जवाब देने पर <strong>2x, 3x और 5x कॉम्बो स्कोर</strong> मिलेगा!
             </p>
             <div class="flex-row mt-12" style="justify-content:center;gap:8px;">
               <span class="badge badge-amber">🏆 सर्वश्रेष्ठ स्कोर: ${sp.rapidBestScore || 0} अंक</span>
@@ -1079,22 +1551,12 @@
               <div style="font-size:11.5px;color:#fcd34d;font-weight:800;">कॉम्बो: ${rfState.combo} (${mult}x)</div>
             </div>
           </div>
-
-          ${rfState.feedback ? `
-            <div style="margin-bottom:10px;padding:8px 12px;border-radius:10px;font-size:13px;font-weight:800;background:${rfState.feedbackGood ? 'rgba(16,185,129,0.18)' : 'rgba(239,68,68,0.18)'};color:${rfState.feedbackGood ? '#6ee7b7' : '#fca5a5'};border:1px solid ${rfState.feedbackGood ? '#10b981' : '#ef4444'};">
-              ${esc(rfState.feedback)}
-            </div>
-          ` : ""}
-
+          ${rfState.feedback ? `<div style="margin-bottom:10px;padding:8px 12px;border-radius:10px;font-size:13px;font-weight:800;background:${rfState.feedbackGood ? 'rgba(16,185,129,0.18)' : 'rgba(239,68,68,0.18)'};color:${rfState.feedbackGood ? '#6ee7b7' : '#fca5a5'};border:1px solid ${rfState.feedbackGood ? '#10b981' : '#ef4444'};">${esc(rfState.feedback)}</div>` : ""}
           <div class="card">
             <span class="badge badge-amber">${esc(q.subLabel)} • तेज़ जवाब दें</span>
             <div style="font-size:17.5px;font-weight:800;color:#fff;margin:10px 0 14px;line-height:1.45;">${esc(q.q)}</div>
             <div style="display:flex;flex-direction:column;gap:9px;">
-              ${q.opts.map((o, oi) => `
-                <button type="button" class="quiz-opt" onclick="answerRapidFire(${oi})">
-                  <strong style="color:#fcd34d;margin-right:6px;">${["अ", "ब", "स", "द"][oi]}.</strong> ${esc(o)}
-                </button>
-              `).join("")}
+              ${q.opts.map((o, oi) => `<button type="button" class="quiz-opt" onclick="answerRapidFire(${oi})"><strong style="color:#fcd34d;margin-right:6px;">${["अ", "ब", "स", "द"][oi]}.</strong> ${esc(o)}</button>`).join("")}
             </div>
           </div>
         `;
@@ -1105,7 +1567,7 @@
       tabBody = q ? `
         <div class="card" style="border-color:rgba(56,189,248,0.55);">
           <div class="flex-between mb-12">
-            <span class="badge ${q.fromWeak ? 'badge-amber' : 'badge-green'}">${q.fromWeak ? '🛠️ रैपिड खेल में गलत हुआ प्रश्न (' + sp.weakPool.length + ' बाकी)' : '🎯 दैनिक त्वरित सुधार प्रश्न'}</span>
+            <span class="badge ${q.fromWeak ? 'badge-amber' : 'badge-green'}">${q.fromWeak ? '🛠️ पहले गलत हुआ प्रश्न (' + sp.weakPool.length + ' बाकी)' : '🎯 दैनिक त्वरित समझ प्रश्न'}</span>
             <span class="badge">${esc(q.subLabel)}</span>
           </div>
           <div style="font-size:17.5px;font-weight:800;color:#fff;margin-bottom:14px;line-height:1.5;">${esc(q.q)}</div>
@@ -1121,11 +1583,11 @@
           </div>
           ${weakFixAnswered ? `
             <div class="qa-a mt-12">
-              <strong>${weakFixPicked === q.ans ? '✅ बिल्कुल सही! आज का सुधार लक्ष्य पूरा!' : '❌ सही उत्तर: ' + esc(q.opts[q.ans])}</strong><br>
+              <strong>${weakFixPicked === q.ans ? '✅ बिल्कुल सही! आज का सुधार लक्ष्य पूरा!' : '💡 सही उत्तर: ' + esc(q.opts[q.ans])}</strong><br>
               ${esc(q.exp || "")}
             </div>
             <div class="mt-12" style="text-align:right;">
-              <button type="button" class="btn btn-amber" onclick="nextWeakFixCard()">अगला प्रश्न सुधारें →</button>
+              <button type="button" class="btn btn-amber" onclick="nextWeakFixCard()">अगला प्रश्न समझें →</button>
             </div>
           ` : ""}
         </div>
@@ -1156,25 +1618,10 @@
       tabBody = `
         <div class="card mb-12" style="border-color:rgba(16,185,129,0.55);">
           <div class="card-title" style="color:#6ee7b7;">📱 रेडमी 9ए / एंड्रॉइड फ़ोन में इंस्टाग्राम व स्नैपचैट पर 30-मिनट टाइमर कैसे लगाएँ?</div>
-          <p style="font-size:13px;color:#cbd5e1;margin-top:6px;line-height:1.6;">
-            पूरी तरह फ़ोन छीनने से चिड़चिड़ापन होता है। सबसे अच्छा तरीका है आपसी सहमति से सोशल मीडिया के लिए दिन में <strong>30 मिनट की सीमा</strong> तय करना—समय पूरा होते ही ऐप अपने-आप ग्रे (बंद) हो जाएगा:
-          </p>
-          <div class="qa-item mt-12">
-            <div class="qa-q">कदम 1: फ़ोन की Settings (सेटिंग्स) खोलें</div>
-            <div class="qa-a">नीचे स्क्रॉल करके <strong>Digital Wellbeing &amp; parental controls</strong> (डिजिटल वेलबीइंग) पर टैप करें।</div>
-          </div>
-          <div class="qa-item">
-            <div class="qa-q">कदम 2: Dashboard (डैशबोर्ड) खोलें</div>
-            <div class="qa-a">यहाँ दिखेगा कि आज किस ऐप पर कितना समय गया। सूची में <strong>Instagram</strong> और <strong>Snapchat</strong> खोजें।</div>
-          </div>
-          <div class="qa-item">
-            <div class="qa-q">कदम 3: App Timer (ऐप टाइमर) सेट करें</div>
-            <div class="qa-a">ऐप के सामने बने रेतघड़ी (⏳) आइकन पर टैप करें और समय <strong>0 घंटे 30 मिनट</strong> चुनकर OK दबा दें।</div>
-          </div>
-          <div class="qa-item">
-            <div class="qa-q">कदम 4: सकारात्मक इनाम नियम अपनाएँ</div>
-            <div class="qa-a">तय करें कि पहले AASHENEE के <strong>आज के 3 छोटे काम</strong> (15 मिनट) पूरे होंगे, उसके बाद ही मनोरंजन वाले ऐप खुलेंगे—और 7 दिन की स्ट्रीक पूरी होने पर परिवार की तरफ़ से छोटा-सा पसंद का इनाम मिलेगा!</div>
-          </div>
+          <div class="qa-item mt-12"><div class="qa-q">कदम 1: फ़ोन की Settings (सेटिंग्स) खोलें</div><div class="qa-a">नीचे स्क्रॉल करके <strong>Digital Wellbeing &amp; parental controls</strong> पर टैप करें।</div></div>
+          <div class="qa-item"><div class="qa-q">कदम 2: Dashboard (डैशबोर्ड) खोलें</div><div class="qa-a">सूची में <strong>Instagram</strong> और <strong>Snapchat</strong> खोजें।</div></div>
+          <div class="qa-item"><div class="qa-q">कदम 3: App Timer (ऐप टाइमर) सेट करें</div><div class="qa-a">ऐप के सामने रेतघड़ी (⏳) दबाएँ और <strong>0 घंटे 30 मिनट</strong> चुनकर OK दबा दें।</div></div>
+          <div class="qa-item"><div class="qa-q">कदम 4: सकारात्मक इनाम नियम</div><div class="qa-a">पहले AASHENEE के <strong>आज के 3 छोटे काम</strong> (15 मिनट) पूरे हों, उसके बाद मनोरंजन—और 7 दिन की स्ट्रीक पूरी होने पर परिवार की ओर से छोटा-सा इनाम!</div></div>
         </div>
       `;
     }
@@ -1183,9 +1630,9 @@
       <div class="hero-banner" style="border-color:rgba(251,191,36,0.65);background:linear-gradient(135deg,#1f113d,#0c1e3e,#261604);">
         <div class="flex-between">
           <div>
-            <span class="badge badge-amber">🔥 स्टडी स्पार्क • पढ़ाई को खेल व आदत बनाएँ</span>
-            <h1 style="margin-top:6px;">🔥 स्टडी रील्स, स्ट्रीक व 60-सेकंड रैपिड फ़ायर</h1>
-            <p>रोचक 30-सेकंड रील्स स्वाइप करें, स्ट्रीक जलाएँ, 60-सेकंड खेल में रिकॉर्ड तोड़ें और हर रविवार अपना उपलब्धि कार्ड पाएँ।</p>
+            <span class="badge badge-amber">🎬 फुल-स्क्रीन स्वाइप-अप रील्स • ऑटो-वॉइस • प्रेरक संगीत</span>
+            <h1 style="margin-top:6px;">🎬 स्टडी रील्स, स्ट्रीक व 60-सेकंड खेल</h1>
+            <p>अपनी किताब चुनें—अध्याय 1 से अंतिम अध्याय तक बोर्ड पैटर्न के सभी सवाल ऑटो-आवाज़ और मधुर प्रेरक संगीत के साथ फुल-स्क्रीन रील्स में समझें।</p>
           </div>
         </div>
         <div class="flex-row mt-12" style="gap:8px;flex-wrap:wrap;">
@@ -1203,7 +1650,7 @@
       </div>
 
       <div class="tabs">
-        <button type="button" class="tab-btn ${sparkTab==='reels'?'active':''}" onclick="setStudySparkTab('reels')">📱 स्टडी रील्स</button>
+        <button type="button" class="tab-btn ${sparkTab==='reels'?'active':''}" onclick="setStudySparkTab('reels')">🎬 फुल-स्क्रीन रील्स</button>
         <button type="button" class="tab-btn ${sparkTab==='rapid'?'active':''}" onclick="setStudySparkTab('rapid')">⚡ 60s रैपिड खेल</button>
         <button type="button" class="tab-btn ${sparkTab==='weak'?'active':''}" onclick="setStudySparkTab('weak')">🛠️ प्रश्न सुधार (${sp.weakPool.length})</button>
         <button type="button" class="tab-btn ${sparkTab==='weekly'?'active':''}" onclick="setStudySparkTab('weekly')">🏆 साप्ताहिक कार्ड</button>
@@ -1214,7 +1661,7 @@
     `;
   }
 
-  // 9. Inject "आज के 3 छोटे काम + स्ट्रीक" cleanly at top of Home Dashboard
+  // 9. Inject Home Widget safely
   const origViewHomeSpark = (typeof window.viewHome === "function") ? window.viewHome : null;
   if (origViewHomeSpark) {
     window.viewHome = function () {
@@ -1222,23 +1669,18 @@
       const searchMarker = '<div class="search-panel">';
       const pos = htmlOut.indexOf(searchMarker);
       const widget = renderHomeSparkWidget();
-      if (pos !== -1) {
-        htmlOut = htmlOut.slice(0, pos) + widget + htmlOut.slice(pos);
-      } else {
-        htmlOut = widget + htmlOut;
-      }
+      if (pos !== -1) htmlOut = htmlOut.slice(0, pos) + widget + htmlOut.slice(pos);
+      else htmlOut = widget + htmlOut;
       return htmlOut;
     };
   }
 
-  // 10. Safely hook into renderApp() router (with automatic timer cleanup when leaving)
+  // 10. Safely hook into renderApp() router
   const origRenderAppSpark = (typeof window.renderApp === "function") ? window.renderApp : null;
   if (origRenderAppSpark) {
     window.renderApp = function () {
       const cur = (typeof navStack !== "undefined" && navStack.length) ? navStack[navStack.length - 1] : null;
-      if (!cur || cur.view !== "study_spark" || sparkTab !== "rapid") {
-        clearRapidTimer();
-      }
+      if (!cur || cur.view !== "study_spark" || sparkTab !== "rapid") clearRapidTimer();
       if (cur && cur.view === "study_spark") {
         if (typeof renderChrome === "function") renderChrome();
         if (typeof stopVpTimer === "function") stopVpTimer();

@@ -1,5 +1,5 @@
-/* AASHENEE — Flat-Root Service Worker (Zero Folders • Instant Offline & Silent Auto-Update v4.6) */
-const APP_VERSION = "aashenee-flat-v4.6";
+/* AASHENEE — Flat-Root Service Worker (Zero Folders • Instant Offline & Silent Auto-Update v4.7) */
+const APP_VERSION = "aashenee-flat-v4.7";
 const CACHE_NAME = "aashenee-cache-" + APP_VERSION;
 
 const CORE_ASSETS = [

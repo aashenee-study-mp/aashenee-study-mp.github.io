@@ -1,5 +1,5 @@
-/* AASHENEE — Flat-Root Service Worker (Zero Folders • Instant Offline & Silent Auto-Update v4.3) */
-const APP_VERSION = "aashenee-flat-v4.3";
+/* AASHENEE — Flat-Root Service Worker (Zero Folders • Instant Offline & Silent Auto-Update v4.4) */
+const APP_VERSION = "aashenee-flat-v4.4";
 const CACHE_NAME = "aashenee-cache-" + APP_VERSION;
 
 const CORE_ASSETS = [
@@ -18,6 +18,7 @@ const CORE_ASSETS = [
   "./bilingual_dict.js",
   "./core_app.js",
   "./textbook_maps.js",
+  "./projects_pack.js",
   "./cards_and_birthday.js",
   "./bilingual_engine.js",
   "./dual_voice.js",

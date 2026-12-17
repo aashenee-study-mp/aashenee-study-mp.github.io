@@ -1,15 +1,12 @@
-/* ================= AASHENEE PROJECT 1: SILENT AUTO-UPDATER, INSTALLER & BOOTSTRAP (v4.3) ================= */
+/* ================= AASHENEE PROJECT 1: SILENT AUTO-UPDATER, INSTALLER & BOOTSTRAP (v4.4) ================= */
 let _deferredInstallPrompt = null;
 let _waitingServiceWorker = null;
 
 function showPwaUpdateBanner() {
-  // Silent auto-update enabled: never show green update banner, activate silently instead
   const b = document.getElementById("pwaUpdateBanner");
   if (b) b.classList.remove("show");
   if (_waitingServiceWorker) {
-    try {
-      _waitingServiceWorker.postMessage({ type: "SKIP_WAITING" });
-    } catch (e) {}
+    try { _waitingServiceWorker.postMessage({ type: "SKIP_WAITING" }); } catch (e) {}
   }
 }
 
@@ -45,7 +42,6 @@ function initProject1ServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
   if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") return;
 
-  // Ensure green banner stays hidden
   const banner = document.getElementById("pwaUpdateBanner");
   if (banner) banner.style.display = "none";
 
@@ -65,7 +61,6 @@ function initProject1ServiceWorker() {
       });
     });
 
-    // Silently check for updates when online or when returning to app
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && navigator.onLine) {
         reg.update().catch(() => {});
@@ -80,7 +75,6 @@ function initProject1ServiceWorker() {
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (refreshing) return;
     refreshing = true;
-    // Guard against reload loop (only reload if last auto-reload was > 8s ago)
     try {
       const lastTs = parseInt(sessionStorage.getItem("aashenee_sw_reload_ts") || "0", 10);
       if (Date.now() - lastTs < 8000) return;

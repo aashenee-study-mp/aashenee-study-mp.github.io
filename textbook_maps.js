@@ -1,10 +1,10 @@
-/* ================= AASHENEE v4.3: AUTHENTIC BOOK-COLOR CARTOGRAPHIC ENGINE & 20x SMOOTH ZOOM ================= */
+/* ================= AASHENEE v4.4: AUTHENTIC BOOK-COLOR CARTOGRAPHIC ENGINE & 20x SMOOTH ZOOM ================= */
 let _mapStyleTheme = "atlas"; // "atlas" (Authentic Printed Book Color) | "dark"
 
-function toggleMapAtlasTheme() {
+window.toggleMapAtlasTheme = function () {
   _mapStyleTheme = (_mapStyleTheme === "atlas") ? "dark" : "atlas";
-  renderApp();
-}
+  if (typeof renderApp === "function") renderApp();
+};
 
 const TEXTBOOK_WORLD_BASE_SVG = `
   <defs>
@@ -23,12 +23,10 @@ const TEXTBOOK_WORLD_BASE_SVG = `
     </filter>
   </defs>
 
-  <!-- Outer Textbook Plate Frame -->
   <rect width="760" height="410" fill="#faf5e8"/>
   <rect x="6" y="6" width="748" height="398" fill="url(#atlasOceanGrad)" stroke="#1e3a5f" stroke-width="2"/>
   <rect x="10" y="10" width="740" height="390" fill="none" stroke="#1e3a5f" stroke-width="0.8"/>
 
-  <!-- Latitude & Longitude Graticule -->
   <g stroke="#6aa3c8" stroke-width="0.65" opacity="0.65">
     <line x1="10" y1="68" x2="750" y2="68" stroke-dasharray="4 3"/>
     <line x1="10" y1="132" x2="750" y2="132" stroke-dasharray="5 3" stroke="#b91c1c" stroke-width="0.85"/>
@@ -50,7 +48,6 @@ const TEXTBOOK_WORLD_BASE_SVG = `
     <text x="130" y="21">120°W</text><text x="255" y="21">60°W</text><text x="380" y="21">0° प्रमुख याम्योत्तर</text><text x="505" y="21">60°E</text><text x="630" y="21">120°E</text>
   </g>
 
-  <!-- Detailed Continents with Textbook Hypsometric Relief -->
   <g fill="url(#atlasLandGrad)" stroke="#5c4730" stroke-width="1.25" filter="url(#landShadow)">
     <path d="M36,56 L68,46 L108,38 L146,40 L182,48 L210,66 L226,88 L206,108 L184,122 L166,138 L152,154 L162,168 L174,182 L164,190 L146,178 L130,162 L114,146 L94,132 L76,106 L58,86 L34,74 Z"/>
     <path d="M234,24 L276,22 L292,42 L274,62 L248,66 L232,48 Z"/>
@@ -211,18 +208,14 @@ const TEXTBOOK_INDIA_BASE_SVG = `
 
 /* =====================================================================================
    AUTHENTIC PRINTED TEXTBOOK PLATES: FIG 11-12 & FIG 11-13 (ISOHYET INTERPOLATION MAPS)
-   Exact textbook paper tone, dark-ink cartography & razor-sharp vector data at 20x zoom!
    ===================================================================================== */
 const INDIA_TEXTBOOK_RAINFALL_BASE = `
   <rect width="620" height="720" fill="#f6f0dc"/>
   <rect x="10" y="10" width="600" height="700" fill="#f9f4e4" stroke="#2c261f" stroke-width="2"/>
   <rect x="14" y="14" width="592" height="692" fill="none" stroke="#52483c" stroke-width="0.7"/>
-  <!-- Subtle Textbook Sea Water Wash -->
   <path d="M14,280 L145,280 L165,330 L215,585 L270,635 L485,635 L606,330 L606,706 L14,706 Z" fill="#e6eff2" opacity="0.55"/>
-  <!-- Tropic of Cancer (कर्क रेखा) -->
   <path d="M14,322 Q310,336 606,304" fill="none" stroke="#5c4b3a" stroke-width="0.9" stroke-dasharray="6 4"/>
   <text x="536" y="302" fill="#3b3228" font-size="10.5" font-weight="700">कर्क रेखा</text>
-  <!-- Neighboring Borders (Textbook Dashed Line) -->
   <g stroke="#5c5347" stroke-width="1" stroke-dasharray="5 2 1.5 2" fill="none">
     <path d="M14,256 L108,266"/>
     <path d="M294,162 Q358,196 416,204"/>
@@ -230,17 +223,13 @@ const INDIA_TEXTBOOK_RAINFALL_BASE = `
     <path d="M438,242 L442,276 L466,286 L482,258"/>
     <path d="M542,226 L532,292 L508,334"/>
   </g>
-  <!-- India Main Coastline & Political Outline (Printed Book Ink) -->
   <path d="M176,42 L206,34 L242,48 L272,62 L286,86 L268,104 L288,128 L302,156 L336,174 L378,194 L406,198 L422,188 L434,202 L462,194 L498,170 L534,178 L552,204 L536,232 L522,262 L506,294 L492,282 L486,260 L468,268 L454,248 L432,244 L424,274 L434,304 L416,326 L396,344 L378,374 L354,408 L314,442 L292,474 L278,512 L274,552 L254,598 L236,632 L218,640 L200,620 L184,568 L168,512 L152,456 L140,404 L130,368 L112,378 L84,368 L68,342 L90,328 L72,312 L88,288 L108,264 L96,236 L120,206 L148,176 L166,144 L160,112 L170,74 Z" fill="#f3ebd3" stroke="#231f1b" stroke-width="1.6"/>
-  <!-- Sri Lanka -->
   <path d="M264,616 Q282,614 288,638 Q282,664 264,662 Q254,644 264,616 Z" fill="#efe6cc" stroke="#3c352d" stroke-width="1.2"/>
   <text x="271" y="644" fill="#2c261f" font-size="9.5" font-weight="700" text-anchor="middle">श्रीलंका</text>
-  <!-- Lakshadweep & Andaman-Nicobar -->
   <g fill="#423a31" stroke="#2c261f" stroke-width="0.6">
     <circle cx="116" cy="548" r="2.2"/><circle cx="126" cy="564" r="2.2"/><circle cx="122" cy="582" r="2"/><circle cx="130" cy="596" r="1.8"/>
     <ellipse cx="478" cy="488" rx="3.5" ry="11"/><ellipse cx="481" cy="516" rx="3.2" ry="12"/><ellipse cx="484" cy="546" rx="2.8" ry="10"/><ellipse cx="490" cy="584" rx="2.8" ry="9"/><ellipse cx="496" cy="608" rx="3" ry="8"/>
   </g>
-  <!-- Classic Textbook Geographic Labels -->
   <g fill="#2e2822" font-weight="700">
     <text x="58" y="182" font-size="13">पाकिस्तान</text>
     <text x="412" y="130" font-size="13">चीन</text>
@@ -255,7 +244,6 @@ const INDIA_TEXTBOOK_RAINFALL_BASE = `
     <text x="94" y="566" font-size="9.5" transform="rotate(66 94,566)">लक्षद्वीप (भारत)</text>
     <text x="454" y="520" font-size="9.5" transform="rotate(86 454,520)">अंडमान और निकोबार द्वीप समूह (भारत)</text>
   </g>
-  <!-- Textbook Scale Bar (पैमाना 100 0 100 200 300 400 km) -->
   <g transform="translate(362,642)">
     <text x="68" y="-8" fill="#231f1b" font-size="11" font-weight="800" text-anchor="middle">पैमाना</text>
     <rect x="0" y="0" width="136" height="8" fill="#faf5e8" stroke="#231f1b" stroke-width="1.1"/>
@@ -293,7 +281,7 @@ const RAINFALL_STATIONS_11_12 = [
   [208, 626, "1812"], [494, 554, "2994"]
 ];
 
-function renderTextbookRainfallMap11_12SVG() {
+window.renderTextbookRainfallMap11_12SVG = function () {
   const dots = RAINFALL_STATIONS_11_12.map(([x, y, val]) => `
     <g>
       <circle cx="${x}" cy="${y}" r="2.1" fill="#1e293b"/>
@@ -303,7 +291,6 @@ function renderTextbookRainfallMap11_12SVG() {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" data-book-plate="1" viewBox="0 0 620 720" style="width:100%;max-height:560px;height:auto;display:block;margin:0 auto;border-radius:10px;">
     ${INDIA_TEXTBOOK_RAINFALL_BASE}
-    <!-- Top Right Classic Textbook Title Box -->
     <g transform="translate(362,36)">
       <rect x="0" y="0" width="224" height="72" rx="4" fill="#faf5e8" stroke="#52483c" stroke-width="1"/>
       <text x="112" y="20" fill="#1c1917" font-size="14" font-weight="800" text-anchor="middle">भारत</text>
@@ -311,11 +298,11 @@ function renderTextbookRainfallMap11_12SVG() {
       <text x="112" y="58" fill="#44403c" font-size="11.5" font-weight="700" text-anchor="middle">महत्वपूर्ण जलवायु केन्द्रों पर</text>
     </g>
     ${dots}
-    <text x="310" y="705" fill="#1c1917" font-size="12.5" font-weight="800" text-anchor="middle">चित्र 11-12: भारत के प्रमुख मौसम विभाग स्टेशनों पर औसत वार्षिक वर्षा (20x ज़ूम करके हर अंक साफ़ देखें)</text>
+    <text x="310" y="705" fill="#1c1917" font-size="12" font-weight="800" text-anchor="middle">चित्र 11-12: भारत के प्रमुख जलवायु केन्द्रों पर औसत वार्षिक वर्षा (20x ज़ूम समर्थित)</text>
   </svg>`;
-}
+};
 
-function renderTextbookIsohyetMap11_13SVG() {
+window.renderTextbookIsohyetMap11_13SVG = function () {
   const keyDots = [
     [184, 96, "658"], [214, 90, "92"], [218, 158, "1542"], [172, 214, "306"], [132, 266, "314"],
     [202, 232, "597"], [246, 224, "1052"], [320, 248, "1259"], [478, 254, "10640"], [92, 316, "140"],
@@ -331,43 +318,26 @@ function renderTextbookIsohyetMap11_13SVG() {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" data-book-plate="1" viewBox="0 0 620 720" style="width:100%;max-height:560px;height:auto;display:block;margin:0 auto;border-radius:10px;">
     ${INDIA_TEXTBOOK_RAINFALL_BASE}
-    <!-- Authentic Book-Color Soft Rainfall Shade Bands (High/Medium/Low) -->
     <g opacity="0.28" pointer-events="none">
-      <!-- Western Desert Dry Zone (<400mm) -->
       <path d="M106,204 Q158,214 156,282 Q122,318 82,316 L108,264 L96,236 Z" fill="#e6c48a"/>
-      <!-- High Rainfall Western Ghats (>2000mm) -->
       <path d="M138,392 Q168,424 176,506 Q192,584 212,626 L196,612 L168,512 L144,424 Z" fill="#3b82f6"/>
-      <!-- High Rainfall Northeast (>2000mm) -->
       <path d="M432,198 Q494,178 544,204 L518,274 Q468,264 432,244 Z" fill="#2563eb"/>
-      <!-- Medium-High Eastern & Central Belt (1000-1500mm) -->
       <path d="M236,196 Q348,224 416,282 Q396,356 322,424 Q248,392 224,306 Z" fill="#60a5fa"/>
     </g>
-
-    <!-- Smooth Vector Isohyet Curves (समवृष्टि रेखाएँ — Crystal Clear at 20x Zoom) -->
     <g fill="none" stroke-linecap="round">
-      <!-- 200 mm (Thar & Ladakh) -->
       <path d="M114,224 Q138,256 116,298 Q98,314 78,318" stroke="#9a3412" stroke-width="1.35"/>
       <path d="M204,70 Q226,88 214,116" stroke="#9a3412" stroke-width="1.2"/>
-      <!-- 400 mm -->
       <path d="M150,192 Q178,242 152,296 Q128,334 94,352" stroke="#b45309" stroke-width="1.45"/>
-      <!-- 600 mm -->
       <path d="M174,158 Q210,224 186,288 Q158,348 134,376" stroke="#15803d" stroke-width="1.5"/>
       <path d="M178,424 Q226,410 242,464 Q236,528 198,556 Q172,512 178,424 Z" stroke="#15803d" stroke-width="1.35"/>
-      <!-- 800 mm -->
       <path d="M198,136 Q244,218 216,298 Q186,374 166,436 Q168,518 228,596" stroke="#0369a1" stroke-width="1.55"/>
-      <!-- 1000 mm -->
       <path d="M226,128 Q276,204 268,286 Q244,358 266,424 Q298,464 268,536 Q252,588 224,626" stroke="#1d4ed8" stroke-width="1.65"/>
-      <!-- 1500 mm -->
       <path d="M262,158 Q334,208 386,266 Q384,344 334,398 Q304,354 328,286" stroke="#1e40af" stroke-width="1.7"/>
       <path d="M144,386 Q172,448 188,534 Q202,598 222,634" stroke="#1e40af" stroke-width="1.65"/>
-      <!-- 2000 mm (West Coast & Northeast) -->
       <path d="M138,402 Q162,462 178,548 Q192,602 208,628" stroke="#312e81" stroke-width="1.8"/>
       <path d="M438,204 Q492,192 536,214 Q514,258 468,256 Z" stroke="#312e81" stroke-width="1.75"/>
-      <!-- 3000 mm (Konkan-Malabar Coast) -->
       <path d="M148,462 Q166,524 184,598" stroke="#4c1d95" stroke-width="1.95"/>
     </g>
-
-    <!-- Crisp Textbook Isohyet Labels (मि.मी.) -->
     <g fill="#1e293b" font-size="8.6" font-weight="800" paint-order="stroke" stroke="#f6f0dc" stroke-width="2.4">
       <text x="64" y="294" fill="#9a3412">200 मि.मी.</text>
       <text x="48" y="334" fill="#b45309">400 मि.मी.</text>
@@ -381,17 +351,12 @@ function renderTextbookIsohyetMap11_13SVG() {
       <text x="68" y="488" fill="#312e81">2000 मि.मी.</text>
       <text x="72" y="528" fill="#4c1d95">3000 मि.मी.</text>
     </g>
-
     ${keyDots}
-
-    <!-- Top Right Classic Textbook Title Box -->
     <g transform="translate(362,36)">
       <rect x="0" y="0" width="224" height="62" rx="4" fill="#faf5e8" stroke="#52483c" stroke-width="1"/>
       <text x="112" y="22" fill="#1c1917" font-size="14" font-weight="800" text-anchor="middle">भारत</text>
       <text x="112" y="44" fill="#292524" font-size="12.5" font-weight="700" text-anchor="middle">समवृष्टि रेखाओं का अंतर्वेशन</text>
     </g>
-
-    <!-- Bottom Legend Strip -->
     <g transform="translate(22,642)">
       <rect x="0" y="0" width="206" height="44" rx="4" fill="#faf5e8" stroke="#52483c" stroke-width="0.9"/>
       <text x="8" y="15" fill="#1c1917" font-size="8.5" font-weight="800">समवृष्टि रेखाएँ (Isohyets):</text>
@@ -399,28 +364,23 @@ function renderTextbookIsohyetMap11_13SVG() {
       <line x1="106" y1="25" x2="124" y2="25" stroke="#1d4ed8" stroke-width="1.8"/><text x="128" y="28" fill="#44403c" font-size="8">800–1500 (मध्यम)</text>
       <line x1="8" y1="38" x2="26" y2="38" stroke="#4c1d95" stroke-width="2"/><text x="30" y="41" fill="#44403c" font-size="8">2000–3000+ मि.मी. (अधिक वर्षा)</text>
     </g>
-
-    <text x="310" y="705" fill="#1c1917" font-size="12" font-weight="800" text-anchor="middle">चित्र 11-13: समवृष्टि रेखाओं का अंतर्वेशन — 20x ज़ूम करके रेखाएँ व आंकड़े स्पष्ट देखें</text>
+    <text x="310" y="705" fill="#1c1917" font-size="12" font-weight="800" text-anchor="middle">चित्र 11-13: समवृष्टि रेखाओं का अंतर्वेशन — 20x ज़ूम करके रेखाएँ व आंकड़े साफ़ देखें</text>
   </svg>`;
-}
+};
 
 /* =====================================================================================
-   AUTHENTIC BOOK-COLOR AUTO-THEMER FOR ALL 35 TEXTBOOK DRAWINGS & PRACTICAL DIAGRAMS
-   Converts dark-background SVG diagrams into authentic printed book cream-paper plates!
+   AUTHENTIC BOOK-COLOR AUTO-THEMER FOR ALL 35+ TEXTBOOK DRAWINGS & PRACTICAL DIAGRAMS
    ===================================================================================== */
-function applyBookPaperColorTheme(svgStr) {
+window.applyBookPaperColorTheme = function (svgStr) {
   if (!svgStr || _mapStyleTheme === "dark") return svgStr;
   if (svgStr.includes('data-book-plate="1"') || svgStr.includes("atlasOceanGrad") || svgStr.includes("indSeaGrad")) {
     return svgStr;
   }
 
   let s = String(svgStr);
-
-  // 1. Replace canvas outer dark background with authentic printed textbook cream paper
   s = s.replace(/fill="#061022"/gi, 'fill="#faf4e4"');
   s = s.replace(/background:#061022/gi, 'background:#faf4e4');
 
-  // 2. Replace dark inner card/panel fills with warm textbook paper tints
   const boxFillMap = [
     [/fill="#0f1d38"/gi, 'fill="#f3ead4"'],
     [/fill="#0f1b33"/gi, 'fill="#f3ead4"'],
@@ -454,7 +414,6 @@ function applyBookPaperColorTheme(svgStr) {
     s = s.replace(boxFillMap[i][0], boxFillMap[i][1]);
   }
 
-  // 3. Replace bright pastel text/ink fills with high-contrast printed-book ink tones
   const inkFillMap = [
     [/fill="#fcd34d"/gi, 'fill="#92400e"'],
     [/fill="#fde68a"/gi, 'fill="#92400e"'],
@@ -475,7 +434,6 @@ function applyBookPaperColorTheme(svgStr) {
     s = s.replace(inkFillMap[i][0], inkFillMap[i][1]);
   }
 
-  // 4. Replace dark-mode grid/border strokes with crisp book-ink strokes
   s = s.replace(/stroke="#1e2d4d"/gi, 'stroke="#c5b89e"');
   s = s.replace(/stroke="#334155"/gi, 'stroke="#8c7d66"');
   s = s.replace(/stroke="#94a3b8"/gi, 'stroke="#475569"');
@@ -483,7 +441,6 @@ function applyBookPaperColorTheme(svgStr) {
   s = s.replace(/stroke="#061022"/gi, 'stroke="#faf4e4"');
   s = s.replace(/stroke="rgba\(148,163,184,0\.18\)"/gi, 'stroke="rgba(71,85,105,0.22)"');
 
-  // 5. Smartly convert white text on paper boxes to crisp dark ink, while preserving white text on dark/colored shapes
   const keepWhiteWords = ["रुको", "तृतीयक:", "द्वितीयक:", "प्राथमिक:", "भूमध्य सागर", "लाल सागर", "अटलांटिक महासागर", "प्रशांत महासागर", "झील", "स्वच्छ संचित जल", "बहुभुज", "अंड (", "25% (90°)"];
   s = s.replace(/<text([^>]*?)fill="#fff(?:fff)?"([^>]*?)>([^<]*)<\/text>/gi, function (match, pre, post, inner) {
     for (let k = 0; k < keepWhiteWords.length; k++) {
@@ -492,13 +449,11 @@ function applyBookPaperColorTheme(svgStr) {
     return '<text' + pre + 'fill="#1e293b"' + post + '>' + inner + '</text>';
   });
 
-  // Add subtle classic textbook outer border inside SVG
-  s = s.replace(/(<svg[^>]*>)/i, '$1');
   return s;
-}
+};
 
-/* Override World & India Map Renderers with Authentic Textbook Atlas Plate */
-function renderWorldMapSVG(opts) {
+/* Override World & India Map Renderers safely (no same-file hoisting) */
+window.renderWorldMapSVG = function (opts) {
   const isAtlas = (_mapStyleTheme !== "dark");
   const baseSvg = isAtlas ? TEXTBOOK_WORLD_BASE_SVG : WORLD_CONTINENTS_SVG;
   const labelFill = isAtlas ? "#0f172a" : "#f8fafc";
@@ -536,9 +491,9 @@ function renderWorldMapSVG(opts) {
     ${baseSvg}${zones}${routes}${pins}
     ${legend ? `<rect x="10" y="373" width="740" height="27" rx="5" fill="${legendBg}" stroke="${legendStroke}" stroke-width="1"/>${legend}` : ""}
   </svg>`;
-}
+};
 
-function renderIndiaMapSVG(opts) {
+window.renderIndiaMapSVG = function (opts) {
   const isAtlas = (_mapStyleTheme !== "dark");
   const baseSvg = isAtlas ? TEXTBOOK_INDIA_BASE_SVG : INDIA_BASE_SVG;
   const labelFill = isAtlas ? "#0f172a" : "#f8fafc";
@@ -576,46 +531,93 @@ function renderIndiaMapSVG(opts) {
     ${baseSvg}${zones}${routes}${pins}
     ${legend ? `<rect x="10" y="487" width="560" height="48" rx="5" fill="${legendBg}" stroke="${legendStroke}" stroke-width="1"/>${legend}` : ""}
   </svg>`;
-}
+};
 
-/* Wrap getChapterFigures to add Authentic Textbook Rainfall & Isohyet Plates (Fig 11-12 & 11-13) into geo_c_3 & Master Atlas */
-const _origGetChapterFigures = (typeof getChapterFigures === "function") ? getChapterFigures : null;
-function getChapterFigures(chapId) {
-  const baseList = _origGetChapterFigures ? _origGetChapterFigures(chapId) : [];
-  if (chapId === "geo_c_3") {
-    return baseList.concat([
-      {
-        id: "fig_c3_11_12",
-        cat: "भारत मानचित्र",
-        badge: "चित्र 11-12 • असली पुस्तक मानचित्र (20x ज़ूम)",
-        title: "भारत: औसत वार्षिक वर्षा (मि.मी. में) महत्वपूर्ण जलवायु केन्द्रों पर",
-        caption: "असली पाठ्यपुस्तक शैली में भारत के मौसम विभाग स्टेशनों पर औसत वार्षिक वर्षा के आंकड़े (मि.मी.) — 20x तक ज़ूम करके हर अंक बिल्कुल साफ़ देखें।",
-        svg: renderTextbookRainfallMap11_12SVG
-      },
-      {
-        id: "fig_c3_11_13",
-        cat: "भारत मानचित्र",
-        badge: "चित्र 11-13 • समवृष्टि अंतर्वेशन (20x ज़ूम)",
-        title: "भारत: समवृष्टि रेखाओं का अंतर्वेशन (Interpolation of Isohyets)",
-        caption: "200 मि.मी. से 3000+ मि.मी. तक की समवृष्टि रेखाएँ (Isohyets) व असली पुस्तक रंग-आभा (Shades) सहित — 20x ज़ूम समर्थित।",
-        svg: renderTextbookIsohyetMap11_13SVG
+/* CRITICAL FIX: Wrap getChapterFigures WITHOUT function declaration hoisting (ZERO recursion!) */
+(function installTextbookMapWrappers() {
+  const origGetChapterFigures = (typeof window.getChapterFigures === "function") ? window.getChapterFigures : null;
+  if (origGetChapterFigures) {
+    window.getChapterFigures = function (chapId) {
+      let baseList = [];
+      try {
+        baseList = origGetChapterFigures(chapId) || [];
+      } catch (e) {
+        baseList = [];
       }
-    ]);
+      if (chapId === "geo_c_3") {
+        return baseList.concat([
+          {
+            id: "fig_c3_11_12",
+            cat: "भारत मानचित्र",
+            badge: "चित्र 11-12 • असली पुस्तक मानचित्र (20x ज़ूम)",
+            title: "भारत: औसत वार्षिक वर्षा (मि.मी. में) महत्वपूर्ण जलवायु केन्द्रों पर",
+            caption: "असली पाठ्यपुस्तक शैली में भारत के मौसम विभाग स्टेशनों पर औसत वार्षिक वर्षा के आंकड़े (मि.मी.) — 20x तक ज़ूम करके हर अंक बिल्कुल साफ़ देखें।",
+            svg: window.renderTextbookRainfallMap11_12SVG
+          },
+          {
+            id: "fig_c3_11_13",
+            cat: "भारत मानचित्र",
+            badge: "चित्र 11-13 • समवृष्टि अंतर्वेशन (20x ज़ूम)",
+            title: "भारत: समवृष्टि रेखाओं का अंतर्वेशन (Interpolation of Isohyets)",
+            caption: "200 मि.मी. से 3000+ मि.मी. तक की समवृष्टि रेखाएँ (Isohyets) व असली पुस्तक रंग-आभा (Shades) सहित — 20x ज़ूम समर्थित।",
+            svg: window.renderTextbookIsohyetMap11_13SVG
+          }
+        ]);
+      }
+      return baseList;
+    };
   }
-  return baseList;
-}
 
-/* Wrap renderFigureCardHTML & getPracticalDrawingSVG so ALL drawings automatically get Book-Paper Color Theme */
-const _origGetPracticalDrawingSVG = (typeof getPracticalDrawingSVG === "function") ? getPracticalDrawingSVG : null;
-if (_origGetPracticalDrawingSVG) {
-  getPracticalDrawingSVG = function (expId) {
-    return applyBookPaperColorTheme(_origGetPracticalDrawingSVG(expId));
-  };
-}
+  const origGetPracticalDrawingSVG = (typeof window.getPracticalDrawingSVG === "function") ? window.getPracticalDrawingSVG : null;
+  if (origGetPracticalDrawingSVG) {
+    window.getPracticalDrawingSVG = function (expId) {
+      try {
+        return window.applyBookPaperColorTheme(origGetPracticalDrawingSVG(expId));
+      } catch (e) {
+        return "";
+      }
+    };
+  }
 
-function renderFigureCardHTML(fig) {
+  const origRenderInlinePracticalExp = (typeof window.renderInlinePracticalExp === "function") ? window.renderInlinePracticalExp : null;
+  if (origRenderInlinePracticalExp) {
+    window.renderInlinePracticalExp = function (e, expIdx) {
+      let htmlOut = origRenderInlinePracticalExp(e, expIdx);
+      if (e && e.id === "prac_8") {
+        const fig12 = {
+          id: "fig_c3_11_12",
+          badge: "किताब चित्र 11-12 • प्रयोग 8 सहायक मानचित्र (20x ज़ूम)",
+          title: "भारत: औसत वार्षिक वर्षा (मि.मी. में) महत्वपूर्ण जलवायु केन्द्रों पर",
+          caption: "अंतर्वेशन (Interpolation) करने से पहले स्टेशनों के वर्षा आंकड़ों का मूल मानचित्र।",
+          svg: window.renderTextbookRainfallMap11_12SVG
+        };
+        const fig13 = {
+          id: "fig_c3_11_13",
+          badge: "किताब चित्र 11-13 • प्रयोग 8 समवृष्टि मानचित्र (20x ज़ूम)",
+          title: "भारत: समवृष्टि रेखाओं का अंतर्वेशन (Isohyet Map)",
+          caption: "समान वर्षा मानों को जोड़कर खींची गई समवृष्टि रेखाएँ — 20x ज़ूम करके कॉपी में देखकर बनाएँ।",
+          svg: window.renderTextbookIsohyetMap11_13SVG
+        };
+        htmlOut += window.renderFigureCardHTML(fig12) + window.renderFigureCardHTML(fig13);
+      }
+      return htmlOut;
+    };
+  }
+
+  const origViewAtlas = (typeof window.viewAtlas === "function") ? window.viewAtlas : null;
+  if (origViewAtlas) {
+    window.viewAtlas = function () {
+      return origViewAtlas()
+        .replace("2x ज़ूम व PNG डाउनलोड", "20x स्मूथ ज़ूम • असली पुस्तक रंग (सभी चित्र व नक्शे)")
+        .replace("📖 पुस्तक एटलस मोड", "📖 पुस्तक रंग मोड")
+        .replace("🌙 डार्क मैप मोड", "🌙 डार्क रंग मोड");
+    };
+  }
+})();
+
+window.renderFigureCardHTML = function (fig) {
   const rawSvg = typeof fig.svg === "function" ? fig.svg() : fig.svg;
-  const themedSvg = applyBookPaperColorTheme(rawSvg);
+  const themedSvg = window.applyBookPaperColorTheme(rawSvg);
   ACTIVE_FIGURE_CACHE[fig.id] = { title: fig.title, caption: fig.caption, badge: fig.badge, svg: themedSvg };
   return `
     <div class="fig-card">
@@ -633,10 +635,9 @@ function renderFigureCardHTML(fig) {
       <div class="fig-caption">📌 ${esc(fig.caption)}</div>
     </div>
   `;
-}
+};
 
-/* Upgrade PNG Export to crisp 2400px High-Res with matching Book-Paper background */
-function downloadFigurePNG(figId) {
+window.downloadFigurePNG = function (figId) {
   const f = ACTIVE_FIGURE_CACHE[figId];
   if (!f) return;
   const svgBlob = new Blob([f.svg], { type: "image/svg+xml;charset=utf-8" });
@@ -658,36 +659,15 @@ function downloadFigurePNG(figId) {
     link.click();
   };
   img.src = url;
-}
-
-/* Update Atlas Header Badge to reflect 20x Zoom + Book Color Drawings */
-const _origViewAtlas = (typeof viewAtlas === "function") ? viewAtlas : null;
-if (_origViewAtlas) {
-  viewAtlas = function () {
-    return _origViewAtlas()
-      .replace("2x ज़ूम व PNG डाउनलोड", "20x स्मूथ ज़ूम • असली पुस्तक रंग (सभी चित्र व नक्शे)")
-      .replace("📖 पुस्तक एटलस मोड", "📖 पुस्तक रंग मोड")
-      .replace("🌙 डार्क मैप मोड", "🌙 डार्क रंग मोड");
-  };
-}
+};
 
 /* =====================================================================================
-   TRUE 1x TO 20x GPU-ACCELERATED PINCH-ZOOM & PAN ENGINE (LIGHTWEIGHT FOR REDMI 9A)
-   Supports: 2-finger pinch, 1-finger drag/pan, double-tap, slider, + / - & 1x/5x/10x/20x
+   TRUE 1x TO 20x GPU-ACCELERATED PINCH-ZOOM & PAN ENGINE (REDMI 9A OPTIMIZED)
    ===================================================================================== */
 const _pzState = {
-  scale: 1,
-  min: 1,
-  max: 20,
-  tx: 0,
-  ty: 0,
-  dragging: false,
-  startX: 0,
-  startY: 0,
-  pinching: false,
-  pinchDist: 0,
-  pinchScaleStart: 1,
-  lastTapTs: 0
+  scale: 1, min: 1, max: 20, tx: 0, ty: 0,
+  dragging: false, startX: 0, startY: 0,
+  pinching: false, pinchDist: 0, pinchScaleStart: 1, lastTapTs: 0
 };
 
 function _pzClampAndRender() {
@@ -717,7 +697,7 @@ function _pzClampAndRender() {
   if (slider) slider.value = String(_pzState.scale);
 }
 
-function setFigureZoomLevel(newScale) {
+window.setFigureZoomLevel = function (newScale) {
   const oldScale = _pzState.scale || 1;
   const target = Math.max(_pzState.min, Math.min(_pzState.max, Number(newScale) || 1));
   if (target <= 1) {
@@ -731,23 +711,21 @@ function setFigureZoomLevel(newScale) {
     _pzState.scale = target;
   }
   _pzClampAndRender();
-}
+};
 
-function adjustFigureModalZoom(delta) {
+window.adjustFigureModalZoom = function (delta) {
   if (delta === 0) {
-    setFigureZoomLevel(1);
+    window.setFigureZoomLevel(1);
     return;
   }
-  // Smart step: finer at low zoom, faster at high zoom (up to 20x!)
   const cur = _pzState.scale;
   const step = cur < 3 ? 0.5 : (cur < 8 ? 1.5 : 3.0);
-  setFigureZoomLevel(delta > 0 ? cur + step : cur - step);
-}
+  window.setFigureZoomLevel(delta > 0 ? cur + step : cur - step);
+};
 
 function _bindPanZoomEvents() {
   const vp = document.getElementById("pzViewport");
   if (!vp) return;
-
   const getTouchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
 
   vp.addEventListener("touchstart", (e) => {
@@ -761,7 +739,7 @@ function _bindPanZoomEvents() {
       const now = Date.now();
       if (now - _pzState.lastTapTs < 280) {
         e.preventDefault();
-        setFigureZoomLevel(_pzState.scale < 2 ? 4 : (_pzState.scale < 8 ? 10 : 1));
+        window.setFigureZoomLevel(_pzState.scale < 2 ? 4 : (_pzState.scale < 8 ? 10 : 1));
         _pzState.lastTapTs = 0;
         return;
       }
@@ -779,7 +757,7 @@ function _bindPanZoomEvents() {
       e.preventDefault();
       const d = getTouchDist(e.touches[0], e.touches[1]);
       if (_pzState.pinchDist > 0) {
-        setFigureZoomLevel(_pzState.pinchScaleStart * (d / _pzState.pinchDist));
+        window.setFigureZoomLevel(_pzState.pinchScaleStart * (d / _pzState.pinchDist));
       }
     } else if (_pzState.dragging && e.touches.length === 1 && _pzState.scale > 1) {
       e.preventDefault();
@@ -794,7 +772,6 @@ function _bindPanZoomEvents() {
     if (e.touches.length === 0) _pzState.dragging = false;
   });
 
-  // Mouse drag & wheel support for PC / Landscape mode
   vp.addEventListener("mousedown", (e) => {
     if (_pzState.scale <= 1) return;
     _pzState.dragging = true;
@@ -802,6 +779,7 @@ function _bindPanZoomEvents() {
     _pzState.startY = e.clientY - _pzState.ty;
     vp.style.cursor = "grabbing";
   });
+
   if (!window._aasheneePzGlobalBound) {
     window._aasheneePzGlobalBound = true;
     window.addEventListener("mousemove", (e) => {
@@ -818,9 +796,10 @@ function _bindPanZoomEvents() {
       }
     });
   }
+
   vp.addEventListener("wheel", (e) => {
     e.preventDefault();
-    adjustFigureModalZoom(e.deltaY < 0 ? 1 : -1);
+    window.adjustFigureModalZoom(e.deltaY < 0 ? 1 : -1);
   }, { passive: false });
 }
 
@@ -845,7 +824,6 @@ function _renderZoomModalShell(title, badge, caption, innerHtml, downloadBtnHtml
       </div>
     </div>
 
-    <!-- 20x Zoom Control Toolbar -->
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;background:#0b1326;border:1px solid var(--border);border-radius:10px;padding:7px 9px;">
       <button type="button" class="btn" style="padding:4px 9px;font-size:12.5px;" onclick="adjustFigureModalZoom(-1)">➖</button>
       <input id="pzSlider" type="range" min="1" max="20" step="0.25" value="1" oninput="setFigureZoomLevel(this.value)" style="flex:1;min-width:90px;accent-color:#f59e0b;cursor:pointer;">
@@ -857,7 +835,6 @@ function _renderZoomModalShell(title, badge, caption, innerHtml, downloadBtnHtml
       <button type="button" class="btn btn-amber" style="padding:3px 7px;font-size:11px;" onclick="setFigureZoomLevel(20)">20x</button>
     </div>
 
-    <!-- GPU Pinch/Pan Viewport -->
     <div id="pzViewport" style="position:relative;width:100%;height:62vh;min-height:290px;overflow:hidden;border-radius:12px;border:1px solid var(--border);background:${isLight ? '#faf5e8' : '#050a16'};touch-action:none;cursor:grab;display:flex;align-items:center;justify-content:center;">
       <div id="pzStage" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;transform-origin:center center;will-change:transform;">
         ${innerHtml}
@@ -874,18 +851,18 @@ function _renderZoomModalShell(title, badge, caption, innerHtml, downloadBtnHtml
   _pzClampAndRender();
 }
 
-function openFigureZoom(figId) {
+window.openFigureZoom = function (figId) {
   const f = ACTIVE_FIGURE_CACHE[figId];
   if (!f) return;
   const inner = `<div style="width:100%;max-height:100%;display:flex;align-items:center;justify-content:center;">${f.svg}</div>`;
   const dlBtn = `<button type="button" class="btn btn-green" style="padding:5px 10px;font-size:12px;" onclick="downloadFigurePNG('${figId}')">⬇️ HD PNG</button>`;
   _renderZoomModalShell(f.title, f.badge, f.caption, inner, dlBtn);
-}
+};
 
-function openCustomPhotoZoom(chapId, idx) {
+window.openCustomPhotoZoom = function (chapId, idx) {
   const photos = (state.chapterPhotos && state.chapterPhotos[chapId]) || [];
   const ph = photos[idx];
   if (!ph) return;
   const inner = `<img src="${ph.dataUrl}" alt="${esc(ph.caption)}" style="max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;user-select:none;">`;
   _renderZoomModalShell("📷 " + ph.caption, "किताब का जोड़ा गया चित्र • 20x ज़ूम", "दो उँगलियों या स्लाइडर से 20x तक ज़ूम करके देखें।", inner, "");
-}
+};

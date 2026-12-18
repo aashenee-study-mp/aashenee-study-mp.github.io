@@ -1,5 +1,5 @@
-/* AASHENEE — Flat-Root Service Worker (Zero Folders • Instant Offline + On-Demand Music Cache v4.8) */
-const APP_VERSION = "aashenee-flat-v4.8";
+/* AASHENEE — Flat-Root Service Worker (Zero Folders • Instant Offline + On-Demand Music Cache v4.9) */
+const APP_VERSION = "aashenee-flat-v4.9";
 const CACHE_NAME = "aashenee-cache-" + APP_VERSION;
 const MUSIC_CACHE = "aashenee-music-cache-v1";
 
